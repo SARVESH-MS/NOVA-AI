@@ -1,0 +1,9 @@
+{
+  "app_name": "NOVA AI",
+  "app_env": "development",
+  "host": "127.0.0.1",
+  "port": 8000,
+  "log_level": "INFO",
+  "database_path": "data/nova.db",
+  "cors_origins": ["http://localhost:5173"]
+}

@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node/Electron
+node_modules/
+dist/
+out/
+.electron/
+
+# Local NOVA runtime data
+data/*.db
+data/logs/*
+!data/logs/.gitkeep
+data/models/*
+!data/models/.gitkeep
+data/exports/*
+!data/exports/.gitkeep
+
+# Environment and editor files
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+
+# OS files
+Thumbs.db
+Desktop.ini
