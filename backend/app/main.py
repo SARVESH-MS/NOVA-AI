@@ -40,6 +40,8 @@ from ai_engine.memory import MemoryRetriever, MemoryService, MemoryStore
 from app.api.routes.memory import router as memory_router
 from ai_engine.semantic_memory import EmbeddingEngine, SemanticRetriever, SemanticService, SemanticStore
 from app.api.routes.semantic_memory import router as semantic_memory_router
+from ai_engine.wake_word import WakeWordEngine, WakeWordService
+from app.api.routes.wake_word import router as wake_word_router
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -88,9 +90,16 @@ async def lifespan(application: FastAPI):
         PiperEngine(settings.project_path(settings.tts_model_path), settings.tts_voice, settings.tts_sample_rate),
         AudioPlayer(), settings.project_path(settings.tts_temp_path), settings.tts_enabled,
     )
+    def wake_activated():
+        application.state.wake_word_service.activated()
+        # The existing voice service owns temporary audio cleanup; activation does not execute commands.
+        application.state.voice_service.start_recording(5)
+    wake_engine = WakeWordEngine(settings.wake_word, settings.project_path(settings.wake_word_model_path), wake_activated)
+    application.state.wake_word_service = WakeWordService(wake_engine, settings.wake_word, False)
     logger.info("%s backend started on %s:%s", settings.app_name, settings.host, settings.port)
     yield
     application.state.voice_service.shutdown()
+    application.state.wake_word_service.stop()
     logger.info("%s backend stopped", settings.app_name)
 
 
@@ -109,6 +118,7 @@ app.include_router(voice_chat_router, prefix="/api/v1")
 app.include_router(tts_router, prefix="/api/v1")
 app.include_router(memory_router, prefix="/api/v1")
 app.include_router(semantic_memory_router, prefix="/api/v1")
+app.include_router(wake_word_router, prefix="/api/v1")
 
 
 @app.exception_handler(Exception)

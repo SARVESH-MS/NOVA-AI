@@ -52,6 +52,10 @@ class Settings(BaseSettings):
     embedding_model: str = "all-MiniLM-L6-v2"
     max_semantic_memories: int = Field(default=5, ge=1, le=20)
     embedding_path: Path = Path("data/models/embeddings")
+    wake_word_enabled: bool = True
+    wake_word: str = "nova"
+    wake_word_timeout_seconds: int = Field(default=30, ge=5, le=300)
+    wake_word_model_path: Path = Path("data/models/wake_word/nova.tflite")
 
     @property
     def database_file(self) -> Path:

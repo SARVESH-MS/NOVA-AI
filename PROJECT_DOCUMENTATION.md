@@ -28,6 +28,7 @@ Electron + React UI → FastAPI backend → AI engine / automation / SQLite
 - Phase 5 local text-to-speech: explicitly triggered Piper synthesis, Windows speaker playback, and guaranteed temporary-WAV cleanup.
 - Phase 6 local memory: SQLite-only saved memories, sensitive-data rejection, memory management APIs, and bounded prompt context.
 - Phase 7 semantic memory: local sentence-transformer embeddings, SQLite vector storage, and bounded similarity retrieval.
+- Phase 8 wake-word activation: explicit local-only in-memory listener control and bounded post-activation voice capture.
 
 ## Pending features
 

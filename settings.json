@@ -28,5 +28,9 @@
   "semantic_memory_enabled": true,
   "embedding_model": "all-MiniLM-L6-v2",
   "max_semantic_memories": 5,
-  "embedding_path": "data/models/embeddings"
+  "embedding_path": "data/models/embeddings",
+  "wake_word_enabled": true,
+  "wake_word": "nova",
+  "wake_word_timeout_seconds": 30,
+  "wake_word_model_path": "data/models/wake_word/nova.tflite"
 }
