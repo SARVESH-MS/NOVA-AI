@@ -48,6 +48,10 @@ class Settings(BaseSettings):
     tts_temp_path: Path = Path("data/temp/audio")
     memory_enabled: bool = True
     memory_max_items: int = Field(default=100, ge=1, le=1000)
+    semantic_memory_enabled: bool = True
+    embedding_model: str = "all-MiniLM-L6-v2"
+    max_semantic_memories: int = Field(default=5, ge=1, le=20)
+    embedding_path: Path = Path("data/models/embeddings")
 
     @property
     def database_file(self) -> Path:

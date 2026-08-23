@@ -38,6 +38,8 @@ from ai_engine.text_to_speech.piper_engine import PiperEngine
 from ai_engine.text_to_speech.tts_service import TtsService
 from ai_engine.memory import MemoryRetriever, MemoryService, MemoryStore
 from app.api.routes.memory import router as memory_router
+from ai_engine.semantic_memory import EmbeddingEngine, SemanticRetriever, SemanticService, SemanticStore
+from app.api.routes.semantic_memory import router as semantic_memory_router
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -58,12 +60,16 @@ async def lifespan(application: FastAPI):
     conversation_service = ConversationService(database)
     memory_service = MemoryService(MemoryStore(database), settings.memory_enabled, settings.memory_max_items)
     application.state.memory_service = memory_service
+    semantic_service = SemanticService(SemanticStore(database), EmbeddingEngine(settings.project_path(settings.embedding_path), settings.embedding_model), settings.semantic_memory_enabled, settings.memory_max_items)
+    application.state.semantic_memory_service = semantic_service
+    application.state.semantic_memory_retriever = SemanticRetriever(semantic_service._store, semantic_service._engine, settings.max_semantic_memories)
     application.state.chat_orchestrator = ChatOrchestrator(
         conversations=conversation_service,
         prompt_builder=PromptBuilder(
             settings.project_path(Path("packages/prompts/system_prompt.txt")), settings.chat_history_messages
         ),
         memory_retriever=MemoryRetriever(memory_service.store, max_items=5), memory_service=memory_service,
+        semantic_retriever=application.state.semantic_memory_retriever, semantic_service=semantic_service,
         ollama=OllamaClient(
             settings.ollama_base_url, settings.ollama_model,
             settings.ollama_timeout_seconds, settings.ollama_context_tokens,
@@ -102,6 +108,7 @@ app.include_router(voice_router, prefix="/api/v1")
 app.include_router(voice_chat_router, prefix="/api/v1")
 app.include_router(tts_router, prefix="/api/v1")
 app.include_router(memory_router, prefix="/api/v1")
+app.include_router(semantic_memory_router, prefix="/api/v1")
 
 
 @app.exception_handler(Exception)

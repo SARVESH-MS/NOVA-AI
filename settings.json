@@ -24,5 +24,9 @@
   "tts_sample_rate": 22050,
   "tts_temp_path": "data/temp/audio",
   "memory_enabled": true,
-  "memory_max_items": 100
+  "memory_max_items": 100,
+  "semantic_memory_enabled": true,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "max_semantic_memories": 5,
+  "embedding_path": "data/models/embeddings"
 }

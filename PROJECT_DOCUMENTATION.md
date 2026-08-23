@@ -27,6 +27,7 @@ Electron + React UI → FastAPI backend → AI engine / automation / SQLite
 - Phase 4 local voice AI integration: explicit microphone recording, speech-to-text, persisted text conversation context, and local Ollama text replies.
 - Phase 5 local text-to-speech: explicitly triggered Piper synthesis, Windows speaker playback, and guaranteed temporary-WAV cleanup.
 - Phase 6 local memory: SQLite-only saved memories, sensitive-data rejection, memory management APIs, and bounded prompt context.
+- Phase 7 semantic memory: local sentence-transformer embeddings, SQLite vector storage, and bounded similarity retrieval.
 
 ## Pending features
 
