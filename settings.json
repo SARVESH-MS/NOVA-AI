@@ -5,5 +5,10 @@
   "port": 8000,
   "log_level": "INFO",
   "database_path": "data/nova.db",
-  "cors_origins": ["http://localhost:5173"]
+  "cors_origins": ["http://localhost:5173"],
+  "ollama_base_url": "http://127.0.0.1:11434",
+  "ollama_model": "qwen2.5:3b",
+  "ollama_timeout_seconds": 120,
+  "ollama_context_tokens": 2048,
+  "chat_history_messages": 12
 }

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from urllib.parse import urlparse
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -28,11 +29,20 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     database_path: Path = Path("data/nova.db")
     cors_origins: list[str] = ["http://localhost:5173"]
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "qwen2.5:3b"
+    ollama_timeout_seconds: float = Field(default=120, gt=0, le=600)
+    ollama_context_tokens: int = Field(default=2048, ge=512, le=8192)
+    chat_history_messages: int = Field(default=12, ge=1, le=50)
 
     @property
     def database_file(self) -> Path:
         """Return an absolute location for the local SQLite database."""
         return self.database_path if self.database_path.is_absolute() else PROJECT_ROOT / self.database_path
+
+    def project_path(self, configured_path: Path) -> Path:
+        """Resolve a configured local path against the repository root."""
+        return configured_path if configured_path.is_absolute() else PROJECT_ROOT / configured_path
 
 
 def _read_json_settings() -> dict[str, Any]:
@@ -66,4 +76,8 @@ def get_settings() -> Settings:
     """Load settings once; environment variables override settings.json."""
     values = _read_json_settings()
     values.update(_environment_overrides())
-    return Settings(**values)
+    settings = Settings(**values)
+    parsed_url = urlparse(settings.ollama_base_url)
+    if parsed_url.scheme != "http" or parsed_url.hostname not in {"127.0.0.1", "localhost", "::1"}:
+        raise RuntimeError("NOVA_OLLAMA_BASE_URL must target a local HTTP Ollama server.")
+    return settings

@@ -10,3 +10,14 @@ export async function checkBackendHealth(signal?: AbortSignal): Promise<boolean>
     return false;
   }
 }
+
+export type ChatReply = { response: string; conversation_id: string; model: string };
+
+export async function sendChatMessage(message: string, conversationId?: string): Promise<ChatReply> {
+  const response = await fetch(`${apiUrl}/chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, conversation_id: conversationId }) });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({ detail: "Local chat request failed." }));
+    throw new Error(typeof payload.detail === "string" ? payload.detail : "Local chat request failed.");
+  }
+  return response.json() as Promise<ChatReply>;
+}

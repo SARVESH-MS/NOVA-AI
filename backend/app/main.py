@@ -3,16 +3,28 @@
 from __future__ import annotations
 
 import logging
+import sys
 from contextlib import asynccontextmanager
+from pathlib import Path
+
+# Keep root-level NOVA modules importable when Uvicorn starts from backend/.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.routes.health import router as health_router
+from app.api.routes.chat import router as chat_router
 from app.core.database import build_database
 from app.core.logging import configure_logging
 from app.core.settings import get_settings
+from app.services.conversation_service import ConversationService
+from ai_engine.ollama.client import OllamaClient
+from ai_engine.orchestration.chat_orchestrator import ChatOrchestrator
+from ai_engine.orchestration.prompt_builder import PromptBuilder
 from app.security import ActionValidator, AuditLogger, ConfirmationManager, PermissionManager, PolicyEngine
 
 logger = logging.getLogger(__name__)
@@ -31,6 +43,17 @@ async def lifespan(application: FastAPI):
     application.state.policy_engine = policy
     application.state.confirmation_manager = ConfirmationManager()
     application.state.action_validator = ActionValidator(permissions, policy, AuditLogger(database))
+    conversation_service = ConversationService(database)
+    application.state.chat_orchestrator = ChatOrchestrator(
+        conversations=conversation_service,
+        prompt_builder=PromptBuilder(
+            settings.project_path(Path("packages/prompts/system_prompt.txt")), settings.chat_history_messages
+        ),
+        ollama=OllamaClient(
+            settings.ollama_base_url, settings.ollama_model,
+            settings.ollama_timeout_seconds, settings.ollama_context_tokens,
+        ),
+    )
     logger.info("%s backend started on %s:%s", settings.app_name, settings.host, settings.port)
     yield
     logger.info("%s backend stopped", settings.app_name)
@@ -41,10 +64,11 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=False,
-    allow_methods=["GET"],
-    allow_headers=[],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 app.include_router(health_router, prefix="/api/v1")
+app.include_router(chat_router, prefix="/api/v1")
 
 
 @app.exception_handler(Exception)
