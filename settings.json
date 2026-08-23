@@ -5,5 +5,11 @@
   "port": 8000,
   "log_level": "INFO",
   "database_path": "data/nova.db",
-  "cors_origins": ["http://localhost:5173"]
+  "cors_origins": ["http://localhost:5173"],
+  "whisper_model": "tiny.en",
+  "whisper_models_path": "data/models/whisper",
+  "voice_temp_audio_path": "data/temp/audio",
+  "voice_max_duration_seconds": 30,
+  "voice_sample_rate": 16000,
+  "voice_input_device": null
 }

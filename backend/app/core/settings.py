@@ -28,11 +28,21 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     database_path: Path = Path("data/nova.db")
     cors_origins: list[str] = ["http://localhost:5173"]
+    whisper_model: str = "tiny.en"
+    whisper_models_path: Path = Path("data/models/whisper")
+    voice_temp_audio_path: Path = Path("data/temp/audio")
+    voice_max_duration_seconds: float = Field(default=30, gt=0, le=300)
+    voice_sample_rate: int = Field(default=16000, ge=8000, le=48000)
+    voice_input_device: str | None = None
 
     @property
     def database_file(self) -> Path:
         """Return an absolute location for the local SQLite database."""
         return self.database_path if self.database_path.is_absolute() else PROJECT_ROOT / self.database_path
+
+    def project_path(self, configured_path: Path) -> Path:
+        """Resolve a configured local file path against the repository root."""
+        return configured_path if configured_path.is_absolute() else PROJECT_ROOT / configured_path
 
 
 def _read_json_settings() -> dict[str, Any]:

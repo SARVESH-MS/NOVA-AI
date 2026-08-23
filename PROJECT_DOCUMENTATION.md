@@ -22,12 +22,13 @@ Electron + React UI → FastAPI backend → AI engine / automation / SQLite
 - Electron + React + TypeScript + Tailwind desktop foundation.
 - Local backend connection-status indicator and placeholder chat interface.
 - Security foundation: risk taxonomy, permission manager, policy engine, action validator, confirmation manager, and SQLite-backed audit logging.
+- Phase 2 local voice recognition: bounded microphone capture, WAV normalization, faster-whisper transcription, validated voice API, and temporary-audio deletion after successful transcription.
 
 ## Pending features
 
 - Chat interaction and conversation persistence.
 - Ollama local LLM integration.
-- Whisper speech-to-text integration.
+- Voice input UI and persistent voice-session history (audio remains temporary only).
 - Piper text-to-speech integration.
 - Persistent permission and confirmation user-interface flows.
 - Permissioned Windows automation executor, which must use the existing security boundary.
@@ -40,6 +41,8 @@ See `documentation/setup/phase-1-foundation.md`. Copy `.env.example` to `.env` o
 
 Run the FastAPI backend first, then start the Electron desktop application from a second terminal. The desktop interface polls the local `/api/v1/health` endpoint and shows its connection state. Detailed commands are in `documentation/setup/phase-1-foundation.md`.
 
+For local voice-recognition installation and microphone testing, see `documentation/setup/phase-2-voice-recognition.md`. The default local Whisper model is `tiny.en`; set `NOVA_WHISPER_MODEL=base.en` to upgrade. Whisper files are stored in `data/models/whisper/`, while temporary recordings use `data/temp/audio/` and are deleted after successful transcription.
+
 ## Safety baseline
 
 All future computer actions must pass through `backend/app/security/ActionValidator`. Medium and high-risk actions require explicit confirmation. Critical actions (CMD, PowerShell, registry, Windows settings, shutdown, and restart) are disabled in Phase 1. This foundation contains no action executor.
@@ -48,4 +51,5 @@ All future computer actions must pass through `backend/app/security/ActionValida
 
 - The chat interface is display-only; no AI model or chat capability is active.
 - Permission decisions and pending confirmations are in-memory until their future UI and repository modules are implemented.
-- No voice, model inference, automation, browser, file-management, or screen-vision capability is included.
+- Voice recognition has no desktop UI yet and cannot interpret or execute the transcript.
+- No LLM, automation, browser, file-management, or screen-vision capability is included.
