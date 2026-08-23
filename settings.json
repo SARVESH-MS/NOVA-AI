@@ -6,18 +6,15 @@
   "log_level": "INFO",
   "database_path": "data/nova.db",
   "cors_origins": ["http://localhost:5173"],
-<<<<<<< HEAD
   "ollama_base_url": "http://127.0.0.1:11434",
   "ollama_model": "qwen2.5:3b",
   "ollama_timeout_seconds": 120,
   "ollama_context_tokens": 2048,
-  "chat_history_messages": 12
-=======
+  "chat_history_messages": 12,
   "whisper_model": "tiny.en",
   "whisper_models_path": "data/models/whisper",
   "voice_temp_audio_path": "data/temp/audio",
   "voice_max_duration_seconds": 30,
   "voice_sample_rate": 16000,
   "voice_input_device": null
->>>>>>> phase-2-voice-recognition
 }

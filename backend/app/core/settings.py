@@ -29,20 +29,17 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     database_path: Path = Path("data/nova.db")
     cors_origins: list[str] = ["http://localhost:5173"]
-<<<<<<< HEAD
     ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_model: str = "qwen2.5:3b"
     ollama_timeout_seconds: float = Field(default=120, gt=0, le=600)
     ollama_context_tokens: int = Field(default=2048, ge=512, le=8192)
     chat_history_messages: int = Field(default=12, ge=1, le=50)
-=======
     whisper_model: str = "tiny.en"
     whisper_models_path: Path = Path("data/models/whisper")
     voice_temp_audio_path: Path = Path("data/temp/audio")
     voice_max_duration_seconds: float = Field(default=30, gt=0, le=300)
     voice_sample_rate: int = Field(default=16000, ge=8000, le=48000)
     voice_input_device: str | None = None
->>>>>>> phase-2-voice-recognition
 
     @property
     def database_file(self) -> Path:
@@ -50,11 +47,7 @@ class Settings(BaseSettings):
         return self.database_path if self.database_path.is_absolute() else PROJECT_ROOT / self.database_path
 
     def project_path(self, configured_path: Path) -> Path:
-<<<<<<< HEAD
         """Resolve a configured local path against the repository root."""
-=======
-        """Resolve a configured local file path against the repository root."""
->>>>>>> phase-2-voice-recognition
         return configured_path if configured_path.is_absolute() else PROJECT_ROOT / configured_path
 
 

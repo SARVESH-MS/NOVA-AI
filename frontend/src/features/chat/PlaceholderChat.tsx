@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { sendChatMessage } from "../../lib/api";
+import { sendChatMessage, sendVoiceConversation, startVoiceCapture } from "../../lib/api";
 
 type Message = { role: "user" | "nova"; content: string };
 
@@ -9,6 +9,7 @@ export function PlaceholderChat() {
   const [conversationId, setConversationId] = useState<string>();
   const [error, setError] = useState<string>();
   const [isLoading, setIsLoading] = useState(false);
+  const [voiceState, setVoiceState] = useState<"idle" | "recording" | "transcribing">("idle");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,11 +26,36 @@ export function PlaceholderChat() {
     } finally { setIsLoading(false); }
   }
 
+  async function startVoiceConversation() {
+    if (isLoading || voiceState !== "idle") return;
+    setError(undefined);
+    setVoiceState("recording");
+    try {
+      const session = await startVoiceCapture(5);
+      window.setTimeout(async () => {
+        setVoiceState("transcribing");
+        try {
+          const reply = await sendVoiceConversation(session.session_id, conversationId);
+          setConversationId(reply.conversation_id ?? undefined);
+          setMessages(current => [...current, { role: "user", content: reply.transcription }, { role: "nova", content: reply.response }]);
+        } catch (requestError) {
+          setError(requestError instanceof Error ? requestError.message : "Local voice conversation failed.");
+        } finally { setVoiceState("idle"); }
+      }, Math.ceil(session.duration_seconds * 1000) + 500);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Unable to start local recording.");
+      setVoiceState("idle");
+    }
+  }
+
   return (
     <section className="chat-card" aria-label="NOVA local chat">
       {messages.map((message, index) => <div className={`message ${message.role}`} key={`${message.role}-${index}`}><strong>{message.role === "nova" ? "NOVA" : "You"}</strong><p>{message.content}</p></div>)}
       {isLoading && <div className="message nova"><strong>NOVA</strong><p>Thinking locally…</p></div>}
       {error && <p className="chat-error" role="alert">{error}</p>}
+      <button className="voice-button" type="button" onClick={() => void startVoiceConversation()} disabled={isLoading || voiceState !== "idle"}>
+        {voiceState === "recording" ? "Recording…" : voiceState === "transcribing" ? "Transcribing…" : "Talk to NOVA"}
+      </button>
       <form className="composer" onSubmit={submit}><input value={input} onChange={event => setInput(event.target.value)} maxLength={8000} placeholder="Message NOVA…" aria-label="Chat input" disabled={isLoading} /><button type="submit" disabled={!input.trim() || isLoading}>Send</button></form>
     </section>
   );

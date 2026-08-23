@@ -12,6 +12,8 @@ export async function checkBackendHealth(signal?: AbortSignal): Promise<boolean>
 }
 
 export type ChatReply = { response: string; conversation_id: string; model: string };
+export type VoiceSession = { session_id: string; status: "recording"; duration_seconds: number };
+export type VoiceChatReply = { transcription: string; response: string; conversation_id: string | null; speech_model: string; chat_model: string | null; audio_deleted: true };
 
 export async function sendChatMessage(message: string, conversationId?: string): Promise<ChatReply> {
   const response = await fetch(`${apiUrl}/chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, conversation_id: conversationId }) });
@@ -20,4 +22,21 @@ export async function sendChatMessage(message: string, conversationId?: string):
     throw new Error(typeof payload.detail === "string" ? payload.detail : "Local chat request failed.");
   }
   return response.json() as Promise<ChatReply>;
+}
+
+export async function startVoiceCapture(durationSeconds = 5): Promise<VoiceSession> {
+  return requestJson<VoiceSession>("/voice/start", { duration_seconds: durationSeconds });
+}
+
+export async function sendVoiceConversation(sessionId: string, conversationId?: string): Promise<VoiceChatReply> {
+  return requestJson<VoiceChatReply>("/voice-chat", { session_id: sessionId, conversation_id: conversationId });
+}
+
+async function requestJson<T>(path: string, body: object): Promise<T> {
+  const response = await fetch(`${apiUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({ detail: "Local request failed." }));
+    throw new Error(typeof payload.detail === "string" ? payload.detail : "Local request failed.");
+  }
+  return response.json() as Promise<T>;
 }

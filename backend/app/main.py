@@ -30,6 +30,8 @@ from ai_engine.speech_to_text.audio_capture import AudioCapture
 from ai_engine.speech_to_text.voice_service import VoiceService
 from ai_engine.speech_to_text.whisper_engine import WhisperEngine
 from app.api.routes.voice import router as voice_router
+from app.api.routes.voice_chat import router as voice_chat_router
+from app.services.voice_chat_service import VoiceChatService
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -47,7 +49,6 @@ async def lifespan(application: FastAPI):
     application.state.policy_engine = policy
     application.state.confirmation_manager = ConfirmationManager()
     application.state.action_validator = ActionValidator(permissions, policy, AuditLogger(database))
-<<<<<<< HEAD
     conversation_service = ConversationService(database)
     application.state.chat_orchestrator = ChatOrchestrator(
         conversations=conversation_service,
@@ -58,13 +59,15 @@ async def lifespan(application: FastAPI):
             settings.ollama_base_url, settings.ollama_model,
             settings.ollama_timeout_seconds, settings.ollama_context_tokens,
         ),
-=======
+    )
     application.state.voice_service = VoiceService(
         capture=AudioCapture(settings.voice_sample_rate, settings.voice_input_device),
         whisper=WhisperEngine(settings.whisper_model, settings.project_path(settings.whisper_models_path)),
         temporary_directory=settings.project_path(settings.voice_temp_audio_path),
         max_duration_seconds=settings.voice_max_duration_seconds,
->>>>>>> phase-2-voice-recognition
+    )
+    application.state.voice_chat_service = VoiceChatService(
+        application.state.voice_service, application.state.chat_orchestrator
     )
     logger.info("%s backend started on %s:%s", settings.app_name, settings.host, settings.port)
     yield
@@ -81,11 +84,9 @@ app.add_middleware(
     allow_headers=["Content-Type"],
 )
 app.include_router(health_router, prefix="/api/v1")
-<<<<<<< HEAD
 app.include_router(chat_router, prefix="/api/v1")
-=======
 app.include_router(voice_router, prefix="/api/v1")
->>>>>>> phase-2-voice-recognition
+app.include_router(voice_chat_router, prefix="/api/v1")
 
 
 @app.exception_handler(Exception)
