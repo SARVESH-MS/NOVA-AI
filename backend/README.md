@@ -2,6 +2,8 @@
 
 The FastAPI service running locally on the laptop. It owns API endpoints, configuration, request validation, orchestration of NOVA modules, and local event streaming to the desktop application.
 
+Phase 5 adds `POST /api/v1/tts/speak` for explicitly triggered local Piper speaker output. It never sends text or audio to an external service.
+
 - `app/api/` — HTTP and WebSocket routes.
 - `app/core/` — configuration, logging, and application lifecycle.
 - `app/models/` — internal domain models.

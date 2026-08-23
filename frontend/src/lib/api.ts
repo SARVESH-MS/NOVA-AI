@@ -14,6 +14,7 @@ export async function checkBackendHealth(signal?: AbortSignal): Promise<boolean>
 export type ChatReply = { response: string; conversation_id: string; model: string };
 export type VoiceSession = { session_id: string; status: "recording"; duration_seconds: number };
 export type VoiceChatReply = { transcription: string; response: string; conversation_id: string | null; speech_model: string; chat_model: string | null; audio_deleted: true };
+export type TtsReply = { status: "success"; message: string; audio_generated: true; duration: number };
 
 export async function sendChatMessage(message: string, conversationId?: string): Promise<ChatReply> {
   const response = await fetch(`${apiUrl}/chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, conversation_id: conversationId }) });
@@ -31,6 +32,8 @@ export async function startVoiceCapture(durationSeconds = 5): Promise<VoiceSessi
 export async function sendVoiceConversation(sessionId: string, conversationId?: string): Promise<VoiceChatReply> {
   return requestJson<VoiceChatReply>("/voice-chat", { session_id: sessionId, conversation_id: conversationId });
 }
+
+export async function speakText(text: string): Promise<TtsReply> { return requestJson<TtsReply>("/tts/speak", { text }); }
 
 async function requestJson<T>(path: string, body: object): Promise<T> {
   const response = await fetch(`${apiUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

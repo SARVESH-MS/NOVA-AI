@@ -32,6 +32,10 @@ from ai_engine.speech_to_text.whisper_engine import WhisperEngine
 from app.api.routes.voice import router as voice_router
 from app.api.routes.voice_chat import router as voice_chat_router
 from app.services.voice_chat_service import VoiceChatService
+from app.api.routes.tts import router as tts_router
+from ai_engine.text_to_speech.audio_player import AudioPlayer
+from ai_engine.text_to_speech.piper_engine import PiperEngine
+from ai_engine.text_to_speech.tts_service import TtsService
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -69,6 +73,10 @@ async def lifespan(application: FastAPI):
     application.state.voice_chat_service = VoiceChatService(
         application.state.voice_service, application.state.chat_orchestrator
     )
+    application.state.tts_service = TtsService(
+        PiperEngine(settings.project_path(settings.tts_model_path), settings.tts_voice, settings.tts_sample_rate),
+        AudioPlayer(), settings.project_path(settings.tts_temp_path), settings.tts_enabled,
+    )
     logger.info("%s backend started on %s:%s", settings.app_name, settings.host, settings.port)
     yield
     application.state.voice_service.shutdown()
@@ -87,6 +95,7 @@ app.include_router(health_router, prefix="/api/v1")
 app.include_router(chat_router, prefix="/api/v1")
 app.include_router(voice_router, prefix="/api/v1")
 app.include_router(voice_chat_router, prefix="/api/v1")
+app.include_router(tts_router, prefix="/api/v1")
 
 
 @app.exception_handler(Exception)

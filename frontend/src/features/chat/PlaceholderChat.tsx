@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { sendChatMessage, sendVoiceConversation, startVoiceCapture } from "../../lib/api";
+import { sendChatMessage, sendVoiceConversation, speakText, startVoiceCapture } from "../../lib/api";
 
 type Message = { role: "user" | "nova"; content: string };
 
@@ -10,6 +10,7 @@ export function PlaceholderChat() {
   const [error, setError] = useState<string>();
   const [isLoading, setIsLoading] = useState(false);
   const [voiceState, setVoiceState] = useState<"idle" | "recording" | "transcribing">("idle");
+  const [speakingIndex, setSpeakingIndex] = useState<number>();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -24,6 +25,14 @@ export function PlaceholderChat() {
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Local chat request failed.");
     } finally { setIsLoading(false); }
+  }
+
+  async function speakResponse(text: string, index: number) {
+    if (speakingIndex !== undefined) return;
+    setError(undefined); setSpeakingIndex(index);
+    try { await speakText(text); }
+    catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Local speech output failed."); }
+    finally { setSpeakingIndex(undefined); }
   }
 
   async function startVoiceConversation() {
@@ -50,7 +59,7 @@ export function PlaceholderChat() {
 
   return (
     <section className="chat-card" aria-label="NOVA local chat">
-      {messages.map((message, index) => <div className={`message ${message.role}`} key={`${message.role}-${index}`}><strong>{message.role === "nova" ? "NOVA" : "You"}</strong><p>{message.content}</p></div>)}
+      {messages.map((message, index) => <div className={`message ${message.role}`} key={`${message.role}-${index}`}><strong>{message.role === "nova" ? "NOVA" : "You"}</strong><p>{message.content}</p>{message.role === "nova" && <button className="speak-button" type="button" onClick={() => void speakResponse(message.content, index)} disabled={speakingIndex !== undefined}>{speakingIndex === index ? "Speaking…" : "🔊 Speak"}</button>}</div>)}
       {isLoading && <div className="message nova"><strong>NOVA</strong><p>Thinking locally…</p></div>}
       {error && <p className="chat-error" role="alert">{error}</p>}
       <button className="voice-button" type="button" onClick={() => void startVoiceConversation()} disabled={isLoading || voiceState !== "idle"}>

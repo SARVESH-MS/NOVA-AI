@@ -25,11 +25,11 @@ Electron + React UI → FastAPI backend → AI engine / automation / SQLite
 - Phase 3 local AI brain: Ollama chat integration, SQLite conversation context, text-only orchestration, and an interactive Electron chat interface.
 - Phase 2 local voice recognition: bounded microphone capture, WAV normalization, faster-whisper transcription, validated voice API, and temporary-audio deletion after successful transcription.
 - Phase 4 local voice AI integration: explicit microphone recording, speech-to-text, persisted text conversation context, and local Ollama text replies.
+- Phase 5 local text-to-speech: explicitly triggered Piper synthesis, Windows speaker playback, and guaranteed temporary-WAV cleanup.
 
 ## Pending features
 
 - Voice input UI and persistent voice-session history (audio remains temporary only).
-- Piper text-to-speech integration.
 - Persistent permission and confirmation user-interface flows.
 - Permissioned Windows automation executor, which must use the existing security boundary.
 
@@ -47,6 +47,8 @@ For local voice-recognition installation and microphone testing, see `documentat
 
 For voice AI conversation setup and testing, see `documentation/setup/phase-4-voice-ai-integration.md`.
 
+For local Piper model placement and speaker-output testing, see `documentation/setup/phase-5-text-to-speech.md`.
+
 ## Safety baseline
 
 All future computer actions must pass through `backend/app/security/ActionValidator`. Medium and high-risk actions require explicit confirmation. Critical actions (CMD, PowerShell, registry, Windows settings, shutdown, and restart) are disabled in Phase 1. This foundation contains no action executor.
@@ -56,5 +58,6 @@ All future computer actions must pass through `backend/app/security/ActionValida
 - Permission decisions and pending confirmations are in-memory until their future UI and repository modules are implemented.
 - Chat requires a separately installed local Ollama server and downloaded model; no cloud fallback exists.
 - Chat produces text only and cannot execute tools or computer actions.
-- Voice AI replies are text only; text-to-speech, wake words, and background listening are not included.
+- TTS requires manually placing a compatible local Piper ONNX voice model and its JSON configuration in `data/models/piper/`.
+- Speaker output is manual only; wake words and background listening are not included.
 - No automation, browser, file-management, or screen-vision capability is included.

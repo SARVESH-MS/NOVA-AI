@@ -40,6 +40,12 @@ class Settings(BaseSettings):
     voice_max_duration_seconds: float = Field(default=30, gt=0, le=300)
     voice_sample_rate: int = Field(default=16000, ge=8000, le=48000)
     voice_input_device: str | None = None
+    tts_enabled: bool = True
+    tts_engine: str = "piper"
+    tts_model_path: Path = Path("data/models/piper")
+    tts_voice: str = "en_US-lessac-medium"
+    tts_sample_rate: int = Field(default=22050, ge=8000, le=48000)
+    tts_temp_path: Path = Path("data/temp/audio")
 
     @property
     def database_file(self) -> Path:

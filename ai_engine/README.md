@@ -2,6 +2,8 @@
 
 Local AI capabilities isolated from the web API and user interface. The backend calls this module through explicit service interfaces.
 
+Phase 5 adds `text_to_speech/`: local Piper synthesis and Windows WAV playback. Generated audio is temporary and removed after playback.
+
 - `ollama/` — local LLM client, prompts, and structured-response handling.
 - `speech_to_text/` — Whisper audio transcription integration.
 - `text_to_speech/` — Piper speech synthesis integration.
