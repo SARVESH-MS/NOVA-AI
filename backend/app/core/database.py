@@ -15,7 +15,7 @@ MIGRATIONS_DIRECTORY = PROJECT_ROOT / "database" / "migrations"
 
 
 class Database:
-    """Owns SQLite connections and applies ordered, transactional migrations."""
+    """Owns SQLite connections and applies ordered SQL migrations."""
 
     def __init__(self, database_file: Path) -> None:
         self._database_file = database_file
@@ -24,6 +24,7 @@ class Database:
     def connection(self) -> Iterator[sqlite3.Connection]:
         connection = sqlite3.connect(self._database_file)
         connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
         try:
             yield connection
             connection.commit()
@@ -36,7 +37,6 @@ class Database:
     def initialize(self) -> None:
         self._database_file.parent.mkdir(parents=True, exist_ok=True)
         with self.connection() as connection:
-            connection.execute("PRAGMA foreign_keys = ON")
             connection.execute(
                 "CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"
             )

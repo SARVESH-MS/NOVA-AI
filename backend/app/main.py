@@ -13,6 +13,7 @@ from app.api.routes.health import router as health_router
 from app.core.database import build_database
 from app.core.logging import configure_logging
 from app.core.settings import get_settings
+from app.security import ActionValidator, AuditLogger, ConfirmationManager, PermissionManager, PolicyEngine
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -24,6 +25,12 @@ async def lifespan(application: FastAPI):
     database = build_database(settings)
     database.initialize()
     application.state.database = database
+    permissions = PermissionManager()
+    policy = PolicyEngine()
+    application.state.permission_manager = permissions
+    application.state.policy_engine = policy
+    application.state.confirmation_manager = ConfirmationManager()
+    application.state.action_validator = ActionValidator(permissions, policy, AuditLogger(database))
     logger.info("%s backend started on %s:%s", settings.app_name, settings.host, settings.port)
     yield
     logger.info("%s backend stopped", settings.app_name)

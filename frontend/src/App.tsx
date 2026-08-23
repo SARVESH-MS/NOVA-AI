@@ -14,5 +14,5 @@ export function App() {
     return () => { active = false; window.clearInterval(timer); };
   }, []);
 
-  return <main className="app-shell"><header><div><p className="eyebrow">LOCAL DESKTOP ASSISTANT</p><h1>NOVA AI</h1></div><ConnectionStatus status={status} /></header><section className="hero"><h2>Foundation online.</h2><p>Private, local-first assistance begins here. Future modules will add capabilities behind explicit safety controls.</p></section><PlaceholderChat /></main>;
+  return <main className="app-shell min-h-screen"><header><div><p className="eyebrow">LOCAL DESKTOP ASSISTANT</p><h1>NOVA AI</h1></div><ConnectionStatus status={status} /></header><section className="hero"><h2>Foundation online.</h2><p>Private, local-first assistance begins here. Future modules will add capabilities behind explicit safety controls.</p></section><PlaceholderChat /></main>;
 }
