@@ -17,6 +17,8 @@ data/logs/*
 !data/logs/.gitkeep
 data/models/*
 !data/models/.gitkeep
+data/models/whisper/
+data/temp/audio/
 data/exports/*
 !data/exports/.gitkeep
 

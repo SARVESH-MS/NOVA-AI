@@ -22,11 +22,21 @@ Electron + React UI → FastAPI backend → AI engine / automation / SQLite
 - Electron + React + TypeScript + Tailwind desktop foundation.
 - Local backend connection-status indicator.
 - Security foundation: risk taxonomy, permission manager, policy engine, action validator, confirmation manager, and SQLite-backed audit logging.
+<<<<<<< HEAD
 - Phase 3 local AI brain: Ollama chat integration, SQLite conversation context, text-only orchestration, and an interactive Electron chat interface.
 
 ## Pending features
 
 - Voice recognition integration.
+=======
+- Phase 2 local voice recognition: bounded microphone capture, WAV normalization, faster-whisper transcription, validated voice API, and temporary-audio deletion after successful transcription.
+
+## Pending features
+
+- Chat interaction and conversation persistence.
+- Ollama local LLM integration.
+- Voice input UI and persistent voice-session history (audio remains temporary only).
+>>>>>>> phase-2-voice-recognition
 - Piper text-to-speech integration.
 - Persistent permission and confirmation user-interface flows.
 - Permissioned Windows automation executor, which must use the existing security boundary.
@@ -39,7 +49,11 @@ See `documentation/setup/phase-1-foundation.md`. Copy `.env.example` to `.env` o
 
 Run the FastAPI backend first, then start the Electron desktop application from a second terminal. The desktop interface polls the local `/api/v1/health` endpoint and shows its connection state. Detailed commands are in `documentation/setup/phase-1-foundation.md`.
 
+<<<<<<< HEAD
 For Phase 3, install Ollama locally and run `ollama pull qwen2.5:3b`. The fallback is `llama3.2:3b`. Full setup and API testing instructions are in `documentation/setup/phase-3-ai-brain.md`.
+=======
+For local voice-recognition installation and microphone testing, see `documentation/setup/phase-2-voice-recognition.md`. The default local Whisper model is `tiny.en`; set `NOVA_WHISPER_MODEL=base.en` to upgrade. Whisper files are stored in `data/models/whisper/`, while temporary recordings use `data/temp/audio/` and are deleted after successful transcription.
+>>>>>>> phase-2-voice-recognition
 
 ## Safety baseline
 
@@ -48,6 +62,11 @@ All future computer actions must pass through `backend/app/security/ActionValida
 ## Known limitations
 
 - Permission decisions and pending confirmations are in-memory until their future UI and repository modules are implemented.
+<<<<<<< HEAD
 - No voice, automation, browser, file-management, or screen-vision capability is included.
 - Chat requires a separately installed local Ollama server and downloaded model; no cloud fallback exists.
 - Chat produces text only and cannot execute tools or computer actions.
+=======
+- Voice recognition has no desktop UI yet and cannot interpret or execute the transcript.
+- No LLM, automation, browser, file-management, or screen-vision capability is included.
+>>>>>>> phase-2-voice-recognition
