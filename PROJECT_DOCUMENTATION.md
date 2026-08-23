@@ -26,6 +26,7 @@ Electron + React UI → FastAPI backend → AI engine / automation / SQLite
 - Phase 2 local voice recognition: bounded microphone capture, WAV normalization, faster-whisper transcription, validated voice API, and temporary-audio deletion after successful transcription.
 - Phase 4 local voice AI integration: explicit microphone recording, speech-to-text, persisted text conversation context, and local Ollama text replies.
 - Phase 5 local text-to-speech: explicitly triggered Piper synthesis, Windows speaker playback, and guaranteed temporary-WAV cleanup.
+- Phase 6 local memory: SQLite-only saved memories, sensitive-data rejection, memory management APIs, and bounded prompt context.
 
 ## Pending features
 

@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { sendChatMessage, sendVoiceConversation, speakText, startVoiceCapture } from "../../lib/api";
+import { clearMemories, deleteMemory, getMemories, MemoryItem, sendChatMessage, sendVoiceConversation, speakText, startVoiceCapture } from "../../lib/api";
 
 type Message = { role: "user" | "nova"; content: string };
 
@@ -11,6 +11,7 @@ export function PlaceholderChat() {
   const [isLoading, setIsLoading] = useState(false);
   const [voiceState, setVoiceState] = useState<"idle" | "recording" | "transcribing">("idle");
   const [speakingIndex, setSpeakingIndex] = useState<number>();
+  const [memories, setMemories] = useState<MemoryItem[]>([]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,6 +35,8 @@ export function PlaceholderChat() {
     catch (requestError) { setError(requestError instanceof Error ? requestError.message : "Local speech output failed."); }
     finally { setSpeakingIndex(undefined); }
   }
+  async function loadMemories() { try { setMemories(await getMemories()); } catch (e) { setError(e instanceof Error ? e.message : "Unable to load memories."); } }
+  async function removeMemory(id: string) { await deleteMemory(id); await loadMemories(); }
 
   async function startVoiceConversation() {
     if (isLoading || voiceState !== "idle") return;
@@ -65,6 +68,7 @@ export function PlaceholderChat() {
       <button className="voice-button" type="button" onClick={() => void startVoiceConversation()} disabled={isLoading || voiceState !== "idle"}>
         {voiceState === "recording" ? "Recording…" : voiceState === "transcribing" ? "Transcribing…" : "Talk to NOVA"}
       </button>
+      <section className="memory-panel"><div><strong>Memory</strong><button type="button" onClick={() => void loadMemories()}>View saved memories</button><button type="button" onClick={() => void clearMemories().then(loadMemories)}>Clear all</button></div>{memories.map(memory => <p key={memory.id}>{memory.content} <em>{memory.category}</em> <button type="button" onClick={() => void removeMemory(memory.id)}>Delete</button></p>)}</section>
       <form className="composer" onSubmit={submit}><input value={input} onChange={event => setInput(event.target.value)} maxLength={8000} placeholder="Message NOVA…" aria-label="Chat input" disabled={isLoading} /><button type="submit" disabled={!input.trim() || isLoading}>Send</button></form>
     </section>
   );

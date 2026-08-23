@@ -36,6 +36,8 @@ from app.api.routes.tts import router as tts_router
 from ai_engine.text_to_speech.audio_player import AudioPlayer
 from ai_engine.text_to_speech.piper_engine import PiperEngine
 from ai_engine.text_to_speech.tts_service import TtsService
+from ai_engine.memory import MemoryRetriever, MemoryService, MemoryStore
+from app.api.routes.memory import router as memory_router
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -54,11 +56,14 @@ async def lifespan(application: FastAPI):
     application.state.confirmation_manager = ConfirmationManager()
     application.state.action_validator = ActionValidator(permissions, policy, AuditLogger(database))
     conversation_service = ConversationService(database)
+    memory_service = MemoryService(MemoryStore(database), settings.memory_enabled, settings.memory_max_items)
+    application.state.memory_service = memory_service
     application.state.chat_orchestrator = ChatOrchestrator(
         conversations=conversation_service,
         prompt_builder=PromptBuilder(
             settings.project_path(Path("packages/prompts/system_prompt.txt")), settings.chat_history_messages
         ),
+        memory_retriever=MemoryRetriever(memory_service.store, max_items=5), memory_service=memory_service,
         ollama=OllamaClient(
             settings.ollama_base_url, settings.ollama_model,
             settings.ollama_timeout_seconds, settings.ollama_context_tokens,
@@ -96,6 +101,7 @@ app.include_router(chat_router, prefix="/api/v1")
 app.include_router(voice_router, prefix="/api/v1")
 app.include_router(voice_chat_router, prefix="/api/v1")
 app.include_router(tts_router, prefix="/api/v1")
+app.include_router(memory_router, prefix="/api/v1")
 
 
 @app.exception_handler(Exception)

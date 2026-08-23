@@ -34,6 +34,10 @@ export async function sendVoiceConversation(sessionId: string, conversationId?: 
 }
 
 export async function speakText(text: string): Promise<TtsReply> { return requestJson<TtsReply>("/tts/speak", { text }); }
+export type MemoryItem = { id: string; content: string; category: string; importance: string };
+export async function getMemories(): Promise<MemoryItem[]> { const response = await fetch(`${apiUrl}/memory`); if (!response.ok) throw new Error("Unable to load local memories."); return response.json(); }
+export async function deleteMemory(id: string): Promise<void> { const response = await fetch(`${apiUrl}/memory/${id}`, { method: "DELETE" }); if (!response.ok) throw new Error("Unable to delete memory."); }
+export async function clearMemories(): Promise<void> { const response = await fetch(`${apiUrl}/memory`, { method: "DELETE" }); if (!response.ok) throw new Error("Unable to clear memories."); }
 
 async function requestJson<T>(path: string, body: object): Promise<T> {
   const response = await fetch(`${apiUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

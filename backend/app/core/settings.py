@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     tts_voice: str = "en_US-lessac-medium"
     tts_sample_rate: int = Field(default=22050, ge=8000, le=48000)
     tts_temp_path: Path = Path("data/temp/audio")
+    memory_enabled: bool = True
+    memory_max_items: int = Field(default=100, ge=1, le=1000)
 
     @property
     def database_file(self) -> Path:

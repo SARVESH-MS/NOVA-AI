@@ -22,5 +22,7 @@
   "tts_model_path": "data/models/piper",
   "tts_voice": "en_US-lessac-medium",
   "tts_sample_rate": 22050,
-  "tts_temp_path": "data/temp/audio"
+  "tts_temp_path": "data/temp/audio",
+  "memory_enabled": true,
+  "memory_max_items": 100
 }
