@@ -62,6 +62,8 @@ class Settings(BaseSettings):
     rag_storage_path: Path = Path("data/rag")
     agent_tools_enabled: bool = True
     task_planner_enabled: bool = True
+    conversation_context_enabled: bool = True
+    max_context_messages: int = Field(default=12,ge=1,le=50)
 
     @property
     def database_file(self) -> Path:

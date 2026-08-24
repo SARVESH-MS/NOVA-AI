@@ -38,5 +38,7 @@
   "rag_chunk_size": 800,
   "rag_storage_path": "data/rag",
   "agent_tools_enabled": true,
-  "task_planner_enabled": true
+  "task_planner_enabled": true,
+  "conversation_context_enabled": true,
+  "max_context_messages": 12
 }

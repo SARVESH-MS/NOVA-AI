@@ -50,6 +50,8 @@ from ai_engine.agent_tools.models import Tool
 from app.api.routes.agent_tools import router as agent_tools_router
 from ai_engine.task_planner import TaskPlannerService,TaskStorage
 from app.api.routes.task_planner import router as task_planner_router
+from ai_engine.conversation_context import ContextManager,ContextRetriever,ContextStore
+from app.api.routes.conversation_context import router as context_router
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -82,6 +84,7 @@ async def lifespan(application: FastAPI):
     registry.register(Tool('knowledge_search','Search local knowledge',('local_read',)),tool_service.knowledge_search)
     application.state.tool_service=tool_service;application.state.agent_tools_enabled=settings.agent_tools_enabled
     application.state.task_planner=TaskPlannerService(TaskStorage(database),settings.task_planner_enabled)
+    context_store=ContextStore(database);application.state.context_manager=ContextManager(context_store,ContextRetriever(context_store,settings.max_context_messages),settings.conversation_context_enabled)
     application.state.chat_orchestrator = ChatOrchestrator(
         conversations=conversation_service,
         prompt_builder=PromptBuilder(
@@ -89,7 +92,7 @@ async def lifespan(application: FastAPI):
         ),
         memory_retriever=MemoryRetriever(memory_service.store, max_items=5), memory_service=memory_service,
         semantic_retriever=application.state.semantic_memory_retriever, semantic_service=semantic_service,
-        rag_service=rag_service, tool_service=tool_service,
+        rag_service=rag_service, tool_service=tool_service,context_manager=application.state.context_manager,
         ollama=OllamaClient(
             settings.ollama_base_url, settings.ollama_model,
             settings.ollama_timeout_seconds, settings.ollama_context_tokens,
@@ -140,6 +143,7 @@ app.include_router(wake_word_router, prefix="/api/v1")
 app.include_router(rag_router, prefix="/api/v1")
 app.include_router(agent_tools_router, prefix="/api/v1")
 app.include_router(task_planner_router, prefix="/api/v1")
+app.include_router(context_router, prefix="/api/v1")
 
 
 @app.exception_handler(Exception)

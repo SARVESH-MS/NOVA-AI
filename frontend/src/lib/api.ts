@@ -54,6 +54,8 @@ export async function createTask(title:string){return requestJson<Task>('/tasks'
 export async function completeTask(id:string){return requestJson<Task>(`/tasks/${id}/complete`,{});}
 export async function deleteTask(id:string){const r=await fetch(`${apiUrl}/tasks/${id}`,{method:'DELETE'});if(!r.ok)throw new Error('Unable to delete task.');}
 export async function planTasks(goal:string){return requestJson<{plan:{order:number;title:string;priority:string}[]}>('/tasks/plan',{goal});}
+export async function createConversation(title:string){return requestJson<{id:string}>('/conversations',{title});}
+export async function clearConversations(){const r=await fetch(`${apiUrl}/conversations`,{method:'DELETE'});if(!r.ok)throw new Error('Unable to clear conversations.');}
 
 async function requestJson<T>(path: string, body: object): Promise<T> {
   const response = await fetch(`${apiUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

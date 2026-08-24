@@ -1,0 +1,1 @@
+class ConversationContextError(Exception): pass
