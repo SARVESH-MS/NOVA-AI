@@ -1,0 +1,1 @@
+class TaskPlannerError(Exception):pass

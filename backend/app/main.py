@@ -48,6 +48,8 @@ from ai_engine.agent_tools import ToolExecutor,ToolRegistry,ToolService
 from ai_engine.agent_tools.permissions import PermissionLayer
 from ai_engine.agent_tools.models import Tool
 from app.api.routes.agent_tools import router as agent_tools_router
+from ai_engine.task_planner import TaskPlannerService,TaskStorage
+from app.api.routes.task_planner import router as task_planner_router
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -79,6 +81,7 @@ async def lifespan(application: FastAPI):
     registry.register(Tool('memory_search','Search local memories',('local_read',)),tool_service.memory_search)
     registry.register(Tool('knowledge_search','Search local knowledge',('local_read',)),tool_service.knowledge_search)
     application.state.tool_service=tool_service;application.state.agent_tools_enabled=settings.agent_tools_enabled
+    application.state.task_planner=TaskPlannerService(TaskStorage(database),settings.task_planner_enabled)
     application.state.chat_orchestrator = ChatOrchestrator(
         conversations=conversation_service,
         prompt_builder=PromptBuilder(
@@ -136,6 +139,7 @@ app.include_router(semantic_memory_router, prefix="/api/v1")
 app.include_router(wake_word_router, prefix="/api/v1")
 app.include_router(rag_router, prefix="/api/v1")
 app.include_router(agent_tools_router, prefix="/api/v1")
+app.include_router(task_planner_router, prefix="/api/v1")
 
 
 @app.exception_handler(Exception)

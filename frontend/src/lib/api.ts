@@ -48,6 +48,12 @@ export async function deleteRag(id:string){const r=await fetch(`${apiUrl}/rag/do
 export type AgentTool={name:string;description:string;enabled:boolean;permissions:string[]};
 export async function getTools(){return requestJson<AgentTool[]>('/tools/list',{});}
 export async function executeTool(name:string,parameters:object){return requestJson<{tool_name:string;success:boolean;data:Record<string,unknown>}>(`/tools/execute/${name}`,{parameters});}
+export type Task={id:string;title:string;description:string;priority:string;status:string;deadline:string|null};
+export async function getTasks(){const r=await fetch(`${apiUrl}/tasks`);if(!r.ok)throw new Error('Unable to load tasks.');return r.json() as Promise<Task[]>;}
+export async function createTask(title:string){return requestJson<Task>('/tasks',{title,description:'',priority:'medium'});}
+export async function completeTask(id:string){return requestJson<Task>(`/tasks/${id}/complete`,{});}
+export async function deleteTask(id:string){const r=await fetch(`${apiUrl}/tasks/${id}`,{method:'DELETE'});if(!r.ok)throw new Error('Unable to delete task.');}
+export async function planTasks(goal:string){return requestJson<{plan:{order:number;title:string;priority:string}[]}>('/tasks/plan',{goal});}
 
 async function requestJson<T>(path: string, body: object): Promise<T> {
   const response = await fetch(`${apiUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

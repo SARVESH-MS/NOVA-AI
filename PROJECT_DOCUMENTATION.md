@@ -31,6 +31,7 @@ Electron + React UI → FastAPI backend → AI engine / automation / SQLite
 - Phase 8 wake-word activation: explicit local-only in-memory listener control and bounded post-activation voice capture.
 - Phase 9 local RAG knowledge base: local document extraction, SQLite chunk/vector storage, and bounded knowledge context for Ollama.
 - Phase 10 local agent tools: permissioned calculator, time, memory, and knowledge tools without command execution.
+- Phase 11 local task planning: SQLite tasks, priorities, completion tracking, and deterministic planning suggestions.
 
 ## Pending features
 

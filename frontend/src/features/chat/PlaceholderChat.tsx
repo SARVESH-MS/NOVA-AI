@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { AgentTool, clearMemories, deleteMemory, deleteRag, executeTool, getMemories, getTools, MemoryItem, ragDocuments, ragStatus, RagDocument, sendChatMessage, sendVoiceConversation, setWakeWord, speakText, startVoiceCapture, uploadRag } from "../../lib/api";
+import { AgentTool, clearMemories, completeTask, createTask, deleteMemory, deleteRag, deleteTask, executeTool, getMemories, getTasks, getTools, MemoryItem, planTasks, ragDocuments, ragStatus, RagDocument, sendChatMessage, sendVoiceConversation, setWakeWord, speakText, startVoiceCapture, Task, uploadRag } from "../../lib/api";
 
 type Message = { role: "user" | "nova"; content: string };
 
@@ -15,6 +15,7 @@ export function PlaceholderChat() {
   const [wakeState,setWakeState]=useState('off');
   const [documents,setDocuments]=useState<RagDocument[]>([]);const [ragInfo,setRagInfo]=useState('Knowledge base not checked');
   const [tools,setTools]=useState<AgentTool[]>([]);const [toolResult,setToolResult]=useState('No tool executed');
+  const [tasks,setTasks]=useState<Task[]>([]);const [taskTitle,setTaskTitle]=useState('');const [taskPlan,setTaskPlan]=useState('');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,6 +46,9 @@ export function PlaceholderChat() {
   async function uploadKnowledge(file?:File){if(!file)return;try{await uploadRag(file);await loadKnowledge()}catch(e){setError(e instanceof Error?e.message:'Unable to index document.')}}
   async function loadTools(){try{setTools(await getTools())}catch(e){setError(e instanceof Error?e.message:'Unable to load tools.')}}
   async function runTime(){try{const r=await executeTool('time',{});setToolResult(JSON.stringify(r.data))}catch(e){setError(e instanceof Error?e.message:'Tool failed.')}}
+  async function loadTasks(){try{setTasks(await getTasks())}catch(e){setError(e instanceof Error?e.message:'Unable to load tasks.')}}
+  async function addTask(){if(!taskTitle.trim())return;await createTask(taskTitle);setTaskTitle('');await loadTasks()}
+  async function makePlan(){if(!taskTitle.trim())return;const r=await planTasks(taskTitle);setTaskPlan(r.plan.map(x=>`${x.order}. ${x.title}`).join(' → '))}
 
   async function startVoiceConversation() {
     if (isLoading || voiceState !== "idle") return;
@@ -80,6 +84,7 @@ export function PlaceholderChat() {
       <section className="memory-panel"><div><strong>Memory</strong><button type="button" onClick={() => void loadMemories()}>View saved memories</button><button type="button" onClick={() => void clearMemories().then(loadMemories)}>Clear all</button></div>{memories.map(memory => <p key={memory.id}>{memory.content} <em>{memory.category}</em> <button type="button" onClick={() => void removeMemory(memory.id)}>Delete</button></p>)}</section>
       <section className="memory-panel"><strong>Knowledge Base</strong><button type="button" onClick={()=>void loadKnowledge()}>Status</button><input type="file" accept=".txt,.md,.pdf" onChange={e=>void uploadKnowledge(e.target.files?.[0])}/><p>{ragInfo}</p>{documents.map(d=><p key={d.id}>{d.filename} <em>{d.chunk_count} chunks</em><button type="button" onClick={()=>void deleteRag(d.id).then(loadKnowledge)}>Delete</button></p>)}</section>
       <section className="memory-panel"><strong>Agent Tools</strong><button type="button" onClick={()=>void loadTools()}>Show tools</button><button type="button" onClick={()=>void runTime()}>Run time tool</button><p>{toolResult}</p>{tools.map(t=><p key={t.name}>{t.name} <em>{t.enabled?'enabled':'disabled'}</em></p>)}</section>
+      <section className="memory-panel"><strong>Task Planner</strong><button type="button" onClick={()=>void loadTasks()}>View tasks</button><input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="New task or goal"/><button type="button" onClick={()=>void addTask()}>Create</button><button type="button" onClick={()=>void makePlan()}>Generate plan</button><p>{taskPlan}</p>{tasks.map(t=><p key={t.id}>{t.title} <em>{t.priority} / {t.status}</em><button type="button" onClick={()=>void completeTask(t.id).then(loadTasks)}>Complete</button><button type="button" onClick={()=>void deleteTask(t.id).then(loadTasks)}>Delete</button></p>)}</section>
       <form className="composer" onSubmit={submit}><input value={input} onChange={event => setInput(event.target.value)} maxLength={8000} placeholder="Message NOVA…" aria-label="Chat input" disabled={isLoading} /><button type="submit" disabled={!input.trim() || isLoading}>Send</button></form>
     </section>
   );
