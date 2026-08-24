@@ -56,6 +56,10 @@ class Settings(BaseSettings):
     wake_word: str = "nova"
     wake_word_timeout_seconds: int = Field(default=30, ge=5, le=300)
     wake_word_model_path: Path = Path("data/models/wake_word/nova.tflite")
+    rag_enabled: bool = True
+    rag_max_results: int = Field(default=5, ge=1, le=20)
+    rag_chunk_size: int = Field(default=800, ge=100, le=4000)
+    rag_storage_path: Path = Path("data/rag")
 
     @property
     def database_file(self) -> Path:

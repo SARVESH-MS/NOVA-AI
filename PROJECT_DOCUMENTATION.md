@@ -29,6 +29,7 @@ Electron + React UI → FastAPI backend → AI engine / automation / SQLite
 - Phase 6 local memory: SQLite-only saved memories, sensitive-data rejection, memory management APIs, and bounded prompt context.
 - Phase 7 semantic memory: local sentence-transformer embeddings, SQLite vector storage, and bounded similarity retrieval.
 - Phase 8 wake-word activation: explicit local-only in-memory listener control and bounded post-activation voice capture.
+- Phase 9 local RAG knowledge base: local document extraction, SQLite chunk/vector storage, and bounded knowledge context for Ollama.
 
 ## Pending features
 

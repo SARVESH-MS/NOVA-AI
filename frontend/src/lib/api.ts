@@ -40,6 +40,11 @@ export type MemoryItem = { id: string; content: string; category: string; import
 export async function getMemories(): Promise<MemoryItem[]> { const response = await fetch(`${apiUrl}/memory`); if (!response.ok) throw new Error("Unable to load local memories."); return response.json(); }
 export async function deleteMemory(id: string): Promise<void> { const response = await fetch(`${apiUrl}/memory/${id}`, { method: "DELETE" }); if (!response.ok) throw new Error("Unable to delete memory."); }
 export async function clearMemories(): Promise<void> { const response = await fetch(`${apiUrl}/memory`, { method: "DELETE" }); if (!response.ok) throw new Error("Unable to clear memories."); }
+export type RagDocument={id:string;filename:string;content_type:string;chunk_count:number};
+export async function ragStatus(){const r=await fetch(`${apiUrl}/rag/status`);if(!r.ok)throw new Error('Unable to load knowledge status.');return r.json() as Promise<{enabled:boolean;document_count:number}>;}
+export async function ragDocuments(){const r=await fetch(`${apiUrl}/rag/documents`);if(!r.ok)throw new Error('Unable to load documents.');return r.json() as Promise<RagDocument[]>;}
+export async function uploadRag(file:File){const body=new FormData();body.append('file',file);const r=await fetch(`${apiUrl}/rag/documents/upload`,{method:'POST',body});if(!r.ok)throw new Error((await r.json()).detail??'Unable to index document.');}
+export async function deleteRag(id:string){const r=await fetch(`${apiUrl}/rag/documents/${id}`,{method:'DELETE'});if(!r.ok)throw new Error('Unable to remove document.');}
 
 async function requestJson<T>(path: string, body: object): Promise<T> {
   const response = await fetch(`${apiUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

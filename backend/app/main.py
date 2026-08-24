@@ -42,6 +42,8 @@ from ai_engine.semantic_memory import EmbeddingEngine, SemanticRetriever, Semant
 from app.api.routes.semantic_memory import router as semantic_memory_router
 from ai_engine.wake_word import WakeWordEngine, WakeWordService
 from app.api.routes.wake_word import router as wake_word_router
+from ai_engine.rag import DocumentLoader, RagService, TextChunker, VectorStore
+from app.api.routes.rag import router as rag_router
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -65,6 +67,8 @@ async def lifespan(application: FastAPI):
     semantic_service = SemanticService(SemanticStore(database), EmbeddingEngine(settings.project_path(settings.embedding_path), settings.embedding_model), settings.semantic_memory_enabled, settings.memory_max_items)
     application.state.semantic_memory_service = semantic_service
     application.state.semantic_memory_retriever = SemanticRetriever(semantic_service._store, semantic_service._engine, settings.max_semantic_memories)
+    rag_service = RagService(DocumentLoader(), TextChunker(settings.rag_chunk_size), VectorStore(database), semantic_service._engine, settings.rag_enabled, settings.rag_max_results)
+    application.state.rag_service = rag_service
     application.state.chat_orchestrator = ChatOrchestrator(
         conversations=conversation_service,
         prompt_builder=PromptBuilder(
@@ -72,6 +76,7 @@ async def lifespan(application: FastAPI):
         ),
         memory_retriever=MemoryRetriever(memory_service.store, max_items=5), memory_service=memory_service,
         semantic_retriever=application.state.semantic_memory_retriever, semantic_service=semantic_service,
+        rag_service=rag_service,
         ollama=OllamaClient(
             settings.ollama_base_url, settings.ollama_model,
             settings.ollama_timeout_seconds, settings.ollama_context_tokens,
@@ -119,6 +124,7 @@ app.include_router(tts_router, prefix="/api/v1")
 app.include_router(memory_router, prefix="/api/v1")
 app.include_router(semantic_memory_router, prefix="/api/v1")
 app.include_router(wake_word_router, prefix="/api/v1")
+app.include_router(rag_router, prefix="/api/v1")
 
 
 @app.exception_handler(Exception)

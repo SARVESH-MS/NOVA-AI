@@ -21,6 +21,7 @@ data/models/whisper/
 data/models/piper/
 data/models/embeddings/
 data/models/wake_word/
+data/rag/
 data/temp/audio/
 data/exports/*
 !data/exports/.gitkeep

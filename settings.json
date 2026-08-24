@@ -32,5 +32,9 @@
   "wake_word_enabled": true,
   "wake_word": "nova",
   "wake_word_timeout_seconds": 30,
-  "wake_word_model_path": "data/models/wake_word/nova.tflite"
+  "wake_word_model_path": "data/models/wake_word/nova.tflite",
+  "rag_enabled": true,
+  "rag_max_results": 5,
+  "rag_chunk_size": 800,
+  "rag_storage_path": "data/rag"
 }
