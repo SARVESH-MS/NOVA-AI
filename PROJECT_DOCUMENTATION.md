@@ -36,6 +36,7 @@ Electron + React UI → FastAPI backend → AI engine / automation / SQLite
 - Phase 13 local proactive assistant: user-created SQLite reminders, deterministic local checks, and bounded suggestion-only prompt context.
 - Phase 14 local personalization: explicit user-controlled SQLite preferences and bounded response-style guidance.
 - Phase 15 local self-learning: explicit reversible feedback, local validation, and bounded learned-behavior guidance.
+- Phase 16 local knowledge reasoning: deterministic summaries of bounded local sources, stored for review without actions.
 
 ## Pending features
 

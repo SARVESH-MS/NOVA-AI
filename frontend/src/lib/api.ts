@@ -72,6 +72,12 @@ export async function getLearningFeedback(){const r=await fetch(`${apiUrl}/learn
 export async function createLearningFeedback(preferred_behavior:string){return requestJson<LearningFeedback>('/learning/feedback',{feedback_type:'response_style',input_context:'',preferred_behavior,confidence:1,enabled:true});}
 export async function updateLearningFeedback(id:string,body:Partial<Pick<LearningFeedback,'preferred_behavior'|'enabled'>>){const r=await fetch(`${apiUrl}/learning/feedback/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('Unable to update learning feedback.');return r.json() as Promise<LearningFeedback>;}
 export async function deleteLearningFeedback(id:string){const r=await fetch(`${apiUrl}/learning/feedback/${id}`,{method:'DELETE'});if(!r.ok)throw new Error('Unable to delete learning feedback.');}
+export type ReasoningResult={id:string;user_query:string;reasoning_type:string;input_sources:string;reasoning_summary:string;created_at:string|null};
+export async function reasoningStatus(){const r=await fetch(`${apiUrl}/reasoning/status`);if(!r.ok)throw new Error('Unable to load reasoning status.');return r.json() as Promise<{enabled:boolean;history_count:number}>;}
+export async function queryReasoning(user_query:string){return requestJson<ReasoningResult>('/reasoning/query',{user_query});}
+export async function reasoningHistory(){const r=await fetch(`${apiUrl}/reasoning/history`);if(!r.ok)throw new Error('Unable to load reasoning history.');return r.json() as Promise<ReasoningResult[]>;}
+export async function deleteReasoning(id:string){const r=await fetch(`${apiUrl}/reasoning/history/${id}`,{method:'DELETE'});if(!r.ok)throw new Error('Unable to delete reasoning result.');}
+export async function clearReasoning(){const r=await fetch(`${apiUrl}/reasoning/history`,{method:'DELETE'});if(!r.ok)throw new Error('Unable to clear reasoning history.');}
 
 async function requestJson<T>(path: string, body: object): Promise<T> {
   const response = await fetch(`${apiUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

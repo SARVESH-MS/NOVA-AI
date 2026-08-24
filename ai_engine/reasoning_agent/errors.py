@@ -1,0 +1,1 @@
+class ReasoningAgentError(Exception): pass

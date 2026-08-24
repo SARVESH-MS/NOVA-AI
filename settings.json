@@ -46,5 +46,7 @@
   "personalization_enabled": true,
   "max_user_preferences": 10,
   "self_learning_enabled": true,
-  "max_learned_preferences": 10
+  "max_learned_preferences": 10,
+  "reasoning_agent_enabled": true,
+  "max_reasoning_context": 5
 }

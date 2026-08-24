@@ -70,6 +70,8 @@ class Settings(BaseSettings):
     max_user_preferences: int = Field(default=10, ge=1, le=50)
     self_learning_enabled: bool = True
     max_learned_preferences: int = Field(default=10, ge=1, le=50)
+    reasoning_agent_enabled: bool = True
+    max_reasoning_context: int = Field(default=5, ge=1, le=20)
 
     @property
     def database_file(self) -> Path:
