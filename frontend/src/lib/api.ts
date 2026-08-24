@@ -67,6 +67,11 @@ export async function getPreferences(){const r=await fetch(`${apiUrl}/preference
 export async function createPreference(key:string,value:string){return requestJson<Preference>('/preferences',{category:'response_style',key,value,enabled:true});}
 export async function updatePreference(id:string,body:Partial<Pick<Preference,'key'|'value'|'enabled'>>){const r=await fetch(`${apiUrl}/preferences/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('Unable to update preference.');return r.json() as Promise<Preference>;}
 export async function deletePreference(id:string){const r=await fetch(`${apiUrl}/preferences/${id}`,{method:'DELETE'});if(!r.ok)throw new Error('Unable to delete preference.');}
+export type LearningFeedback={id:string;feedback_type:string;input_context:string;preferred_behavior:string;confidence:number;enabled:boolean};
+export async function getLearningFeedback(){const r=await fetch(`${apiUrl}/learning/feedback`);if(!r.ok)throw new Error('Unable to load learning feedback.');return r.json() as Promise<LearningFeedback[]>;}
+export async function createLearningFeedback(preferred_behavior:string){return requestJson<LearningFeedback>('/learning/feedback',{feedback_type:'response_style',input_context:'',preferred_behavior,confidence:1,enabled:true});}
+export async function updateLearningFeedback(id:string,body:Partial<Pick<LearningFeedback,'preferred_behavior'|'enabled'>>){const r=await fetch(`${apiUrl}/learning/feedback/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('Unable to update learning feedback.');return r.json() as Promise<LearningFeedback>;}
+export async function deleteLearningFeedback(id:string){const r=await fetch(`${apiUrl}/learning/feedback/${id}`,{method:'DELETE'});if(!r.ok)throw new Error('Unable to delete learning feedback.');}
 
 async function requestJson<T>(path: string, body: object): Promise<T> {
   const response = await fetch(`${apiUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

@@ -68,6 +68,8 @@ class Settings(BaseSettings):
     max_proactive_suggestions: int = Field(default=3, ge=1, le=10)
     personalization_enabled: bool = True
     max_user_preferences: int = Field(default=10, ge=1, le=50)
+    self_learning_enabled: bool = True
+    max_learned_preferences: int = Field(default=10, ge=1, le=50)
 
     @property
     def database_file(self) -> Path:

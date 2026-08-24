@@ -44,5 +44,7 @@
   "proactive_agent_enabled": false,
   "max_proactive_suggestions": 3,
   "personalization_enabled": true,
-  "max_user_preferences": 10
+  "max_user_preferences": 10,
+  "self_learning_enabled": true,
+  "max_learned_preferences": 10
 }
