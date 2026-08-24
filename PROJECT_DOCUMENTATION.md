@@ -37,6 +37,7 @@ Electron + React UI → FastAPI backend → AI engine / automation / SQLite
 - Phase 14 local personalization: explicit user-controlled SQLite preferences and bounded response-style guidance.
 - Phase 15 local self-learning: explicit reversible feedback, local validation, and bounded learned-behavior guidance.
 - Phase 16 local knowledge reasoning: deterministic summaries of bounded local sources, stored for review without actions.
+- Phase 17 finalization: migration/startup review, bounded prompt hardening, regression checks, and consolidated local execution documentation.
 
 ## Pending features
 
@@ -47,6 +48,8 @@ Electron + React UI → FastAPI backend → AI engine / automation / SQLite
 ## Setup instructions
 
 See `documentation/setup/phase-1-foundation.md`. Copy `.env.example` to `.env` only when local overrides are needed; `settings.json` provides the tracked defaults. Environment variables beginning with `NOVA_` override the matching JSON setting.
+
+For the complete current local execution and verification guide, see `documentation/setup/phase-17-nova-ai-finalization.md`.
 
 ## Running instructions
 
