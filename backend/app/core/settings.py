@@ -11,10 +11,12 @@ from typing import Any
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from dotenv import dotenv_values
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SETTINGS_FILE = PROJECT_ROOT / "settings.json"
+ENV_FILE = PROJECT_ROOT / ".env"
 
 
 class Settings(BaseSettings):
@@ -72,6 +74,10 @@ class Settings(BaseSettings):
     max_learned_preferences: int = Field(default=10, ge=1, le=50)
     reasoning_agent_enabled: bool = True
     max_reasoning_context: int = Field(default=5, ge=1, le=20)
+    reasoning_history_max_items: int = Field(default=500, ge=10, le=10_000)
+    rag_max_upload_bytes: int = Field(default=10_485_760, ge=1_024, le=104_857_600)
+    rag_max_pdf_pages: int = Field(default=100, ge=1, le=2_000)
+    rag_extraction_timeout_seconds: float = Field(default=20, gt=0, le=120)
 
     @property
     def database_file(self) -> Path:
@@ -109,13 +115,26 @@ def _environment_overrides() -> dict[str, str]:
     return overrides
 
 
+def _dotenv_overrides() -> dict[str, str]:
+    if not ENV_FILE.exists():
+        return {}
+    loaded = dotenv_values(ENV_FILE)
+    overrides = {name: value for name in Settings.model_fields if (value := loaded.get(f"NOVA_{name.upper()}")) is not None}
+    if "cors_origins" in overrides:
+        overrides["cors_origins"] = [origin.strip() for origin in overrides["cors_origins"].split(",") if origin.strip()]
+    return overrides
+
+
 @lru_cache
 def get_settings() -> Settings:
     """Load settings once; environment variables override settings.json."""
     values = _read_json_settings()
+    values.update(_dotenv_overrides())
     values.update(_environment_overrides())
     settings = Settings(**values)
     parsed_url = urlparse(settings.ollama_base_url)
     if parsed_url.scheme != "http" or parsed_url.hostname not in {"127.0.0.1", "localhost", "::1"}:
         raise RuntimeError("NOVA_OLLAMA_BASE_URL must target a local HTTP Ollama server.")
+    if settings.host not in {"127.0.0.1", "localhost", "::1"}:
+        raise RuntimeError("NOVA_HOST must bind to a local interface.")
     return settings

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import sys
+from threading import Thread
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -71,6 +72,7 @@ async def lifespan(application: FastAPI):
     database = build_database(settings)
     database.initialize()
     application.state.database = database
+    application.state.settings = settings
     permissions = PermissionManager()
     policy = PolicyEngine()
     application.state.permission_manager = permissions
@@ -83,14 +85,14 @@ async def lifespan(application: FastAPI):
     semantic_service = SemanticService(SemanticStore(database), EmbeddingEngine(settings.project_path(settings.embedding_path), settings.embedding_model), settings.semantic_memory_enabled, settings.memory_max_items)
     application.state.semantic_memory_service = semantic_service
     application.state.semantic_memory_retriever = SemanticRetriever(semantic_service._store, semantic_service._engine, settings.max_semantic_memories)
-    rag_service = RagService(DocumentLoader(), TextChunker(settings.rag_chunk_size), VectorStore(database), semantic_service._engine, settings.rag_enabled, settings.rag_max_results)
+    rag_service = RagService(DocumentLoader(settings.rag_max_pdf_pages), TextChunker(settings.rag_chunk_size), VectorStore(database), semantic_service._engine, settings.rag_enabled, settings.rag_max_results)
     application.state.rag_service = rag_service
-    registry=ToolRegistry(); tool_service=ToolService(ToolExecutor(registry,PermissionLayer()),memory_service,rag_service)
+    registry=ToolRegistry(); tool_service=ToolService(ToolExecutor(registry,PermissionLayer()),memory_service,rag_service,settings.agent_tools_enabled)
     registry.register(Tool('calculator','Basic arithmetic',('local_compute',)),tool_service.calculator)
     registry.register(Tool('time','Local system time',('local_read',)),tool_service.local_time)
     registry.register(Tool('memory_search','Search local memories',('local_read',)),tool_service.memory_search)
     registry.register(Tool('knowledge_search','Search local knowledge',('local_read',)),tool_service.knowledge_search)
-    application.state.tool_service=tool_service;application.state.agent_tools_enabled=settings.agent_tools_enabled
+    application.state.tool_service=tool_service;application.state.agent_tools_enabled=tool_service.enabled
     application.state.task_planner=TaskPlannerService(TaskStorage(database),settings.task_planner_enabled)
     context_store=ContextStore(database);application.state.context_manager=ContextManager(context_store,ContextRetriever(context_store,settings.max_context_messages),settings.conversation_context_enabled)
     proactive_service = ProactiveService(ProactiveStore(database), ProactiveRules(application.state.task_planner, application.state.context_manager), settings.proactive_agent_enabled, settings.max_proactive_suggestions)
@@ -105,7 +107,7 @@ async def lifespan(application: FastAPI):
     application.state.learning_service=learning_service
     application.state.learning_retriever=LearningRetriever(learning_service._store,settings.max_learned_preferences)
     reasoning_engine=ReasoningEngine(rag_service,application.state.task_planner,application.state.context_manager,personalization_service,learning_service,settings.max_reasoning_context)
-    application.state.reasoning_service=ReasoningService(ReasoningStore(database),reasoning_engine,settings.reasoning_agent_enabled)
+    application.state.reasoning_service=ReasoningService(ReasoningStore(database),reasoning_engine,settings.reasoning_agent_enabled,settings.reasoning_history_max_items)
     application.state.chat_orchestrator = ChatOrchestrator(
         conversations=conversation_service,
         prompt_builder=PromptBuilder(
@@ -134,10 +136,28 @@ async def lifespan(application: FastAPI):
     )
     def wake_activated():
         application.state.wake_word_service.activated()
-        # The existing voice service owns temporary audio cleanup; activation does not execute commands.
-        application.state.voice_service.start_recording(5)
+        try:
+            session = application.state.voice_service.start_recording(5)
+        except Exception:
+            application.state.wake_word_service.failed()
+            logger.exception("Wake-word capture could not start")
+            return
+        def process_wake_session() -> None:
+            try:
+                application.state.voice_service.wait_until_ready(session.id, session.duration_seconds + 2)
+                transcription, reply = application.state.voice_chat_service.respond(session.id)
+                if transcription.text and settings.tts_enabled:
+                    application.state.tts_service.speak(reply.response)
+                application.state.wake_word_service.completed()
+            except Exception:
+                application.state.wake_word_service.failed()
+                logger.exception("Wake-word local conversation failed")
+        Thread(target=process_wake_session, name="nova-wake-conversation", daemon=True).start()
     wake_engine = WakeWordEngine(settings.wake_word, settings.project_path(settings.wake_word_model_path), wake_activated)
     application.state.wake_word_service = WakeWordService(wake_engine, settings.wake_word, False)
+    removed = application.state.voice_service.cleanup_expired()
+    if removed:
+        logger.info("Removed %s stale temporary audio files", removed)
     logger.info("%s backend started on %s:%s", settings.app_name, settings.host, settings.port)
     yield
     application.state.voice_service.shutdown()

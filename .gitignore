@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 venv/
 *.egg-info/
+backend/*.egg-info/
 
 # Node/Electron
 node_modules/
@@ -36,3 +37,4 @@ data/exports/*
 # OS files
 Thumbs.db
 Desktop.ini
+NOVA-AI/

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from threading import RLock
@@ -34,6 +35,9 @@ class VoiceService:
         session_id = str(uuid4())
         session = RecordingSession(session_id, self._temporary_directory / f"{session_id}.wav", duration_seconds)
         with self._lock:
+            if any(not recording.done() for recording in self._recordings.values()):
+                raise VoiceSessionError("Another local recording is already in progress.")
+            self.cleanup_expired()
             self._sessions[session_id] = session
             self._recordings[session_id] = self._executor.submit(self._capture_recording, session)
         logger.info("Voice recording session started: %s", session_id)
@@ -69,6 +73,30 @@ class VoiceService:
             session.audio_file.unlink(missing_ok=True)
             with self._lock:
                 self._recordings.pop(session_id, None)
+                self._sessions.pop(session_id, None)
+
+    def wait_until_ready(self, session_id: str, timeout_seconds: float | None = None) -> None:
+        """Wait only for the bounded local capture future; never starts another recording."""
+        with self._lock:
+            recording = self._recordings.get(session_id)
+        if recording is None:
+            raise VoiceSessionError("Voice recording session was not found.")
+        try:
+            recording.result(timeout=timeout_seconds)
+        except Exception as error:
+            raise VoiceSessionError("Voice recording failed.") from error
+
+    def cleanup_expired(self, max_age_seconds: float = 3_600) -> int:
+        """Remove stale transient WAV files left by interrupted local sessions."""
+        if not self._temporary_directory.exists():
+            return 0
+        cutoff = time.time() - max_age_seconds
+        removed = 0
+        for audio_file in self._temporary_directory.glob("*.wav"):
+            if audio_file.stat().st_mtime < cutoff:
+                audio_file.unlink(missing_ok=True)
+                removed += 1
+        return removed
 
     def shutdown(self) -> None:
         self._executor.shutdown(wait=False, cancel_futures=True)
@@ -81,5 +109,6 @@ class VoiceService:
         except Exception as error:
             session.state = SessionState.FAILED
             session.error = str(error)
+            session.audio_file.unlink(missing_ok=True)
             logger.exception("Voice recording session failed: %s", session.id)
             raise

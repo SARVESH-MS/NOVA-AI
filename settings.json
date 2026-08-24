@@ -48,5 +48,9 @@
   "self_learning_enabled": true,
   "max_learned_preferences": 10,
   "reasoning_agent_enabled": true,
-  "max_reasoning_context": 5
+  "max_reasoning_context": 5,
+  "reasoning_history_max_items": 500,
+  "rag_max_upload_bytes": 10485760,
+  "rag_max_pdf_pages": 100,
+  "rag_extraction_timeout_seconds": 20
 }

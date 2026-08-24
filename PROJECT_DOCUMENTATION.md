@@ -38,6 +38,7 @@ Electron + React UI → FastAPI backend → AI engine / automation / SQLite
 - Phase 15 local self-learning: explicit reversible feedback, local validation, and bounded learned-behavior guidance.
 - Phase 16 local knowledge reasoning: deterministic summaries of bounded local sources, stored for review without actions.
 - Phase 17 finalization: migration/startup review, bounded prompt hardening, regression checks, and consolidated local execution documentation.
+- Phase 18 production hardening: `.env` priority, offline model validation, bounded RAG uploads/reasoning retention, voice cleanup, tool-disable enforcement, release assets, CI, and Windows packaging.
 
 ## Pending features
 

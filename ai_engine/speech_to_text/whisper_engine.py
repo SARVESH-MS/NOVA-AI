@@ -32,14 +32,15 @@ class WhisperEngine:
             raise VoiceModelError("faster-whisper is not installed.") from error
         try:
             if self._model is None:
-                self._model_directory.mkdir(parents=True, exist_ok=True)
+                if not self._model_directory.is_dir() or not any(self._model_directory.iterdir()):
+                    raise VoiceModelError("Required local model missing. Run scripts/setup_models.ps1.")
                 logger.info("Loading local Whisper model '%s'", self._model_name)
                 self._model = WhisperModel(
                     self._model_name,
                     device="cpu",
                     compute_type=self._compute_type,
                     download_root=str(self._model_directory),
-                    local_files_only=False,
+                    local_files_only=True,
                 )
             segments, info = self._model.transcribe(str(audio_file), vad_filter=True)
             return "".join(segment.text for segment in segments).strip(), getattr(info, "language", None)

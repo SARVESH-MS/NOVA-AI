@@ -44,3 +44,9 @@ Use `.env.example` only for local overrides; `settings.json` supplies defaults. 
 cd backend; .\.venv\Scripts\python.exe -m pytest -q
 cd ..\frontend; npm run build
 ```
+
+## Production setup
+
+NOVA requires Python 3.12+, Node.js 20+, and local Ollama (`ollama pull qwen2.5:3b`). Configuration priority is system environment variables, then `.env`, then `settings.json`, then defaults. Run `./scripts/setup_models.ps1` before enabling voice, RAG, semantic memory, or wake-word capabilities; the script creates/checks model folders but never downloads models.
+
+Start the backend from `backend` with `python -m uvicorn app.main:app --reload`, then run `npm install` and `npm run dev` from `frontend`. Create a Windows installer with `npm run package`. Troubleshoot missing local models using the script output; keep Ollama and the API bound to `127.0.0.1`.

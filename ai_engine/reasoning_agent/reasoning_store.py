@@ -17,3 +17,5 @@ class ReasoningStore:
   with self._database.connection() as c:return c.execute('DELETE FROM reasoning_history WHERE id=?',(id,)).rowcount>0
  def clear(self):
   with self._database.connection() as c:c.execute('DELETE FROM reasoning_history')
+ def prune(self,keep):
+  with self._database.connection() as c:c.execute('DELETE FROM reasoning_history WHERE id NOT IN (SELECT id FROM reasoning_history ORDER BY created_at DESC LIMIT ?)',(keep,))

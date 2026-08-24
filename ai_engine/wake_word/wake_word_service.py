@@ -8,4 +8,6 @@ class WakeWordService:
  def activated(self):
   self._state='activated'
   if self._on_activated:self._on_activated()
+ def completed(self):self._state='listening' if self._enabled else 'off'
+ def failed(self):self._state='error'
  def status(self):return WakeWordStatus(self._enabled,self._word,self._state)

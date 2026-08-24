@@ -1,10 +1,13 @@
 import ast,operator
 from datetime import datetime
 from ai_engine.agent_tools.errors import ToolValidationError
+from ai_engine.agent_tools.models import ToolResult
 class ToolService:
- def __init__(self,executor,memory_service=None,rag_service=None):self._executor,self._memory,self._rag=executor,memory_service,rag_service
+ def __init__(self,executor,memory_service=None,rag_service=None,enabled=True):self._executor,self._memory,self._rag,self.enabled=executor,memory_service,rag_service,enabled
  def list(self):return self._executor._registry.list()
- def execute(self,name,params):return self._executor.execute(name,params)
+ def execute(self,name,params):
+  if not self.enabled:return ToolResult(name,False,{'error':'Agent tools are disabled in local NOVA settings.'})
+  return self._executor.execute(name,params)
  def calculator(self,p):
   expr=p.get('expression','')
   if len(expr)>100:raise ToolValidationError('Expression too long.')

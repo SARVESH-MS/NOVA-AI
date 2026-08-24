@@ -22,7 +22,7 @@ class PiperEngine:
         config_file = self._model_directory / f"{self._voice}.onnx.json"
         if not model_file.is_file() or not config_file.is_file():
             raise TtsModelUnavailableError(
-                f"Local Piper voice '{self._voice}' is missing. Expected {model_file.name} and {config_file.name}."
+                "Required local model missing. Run scripts/setup_models.ps1."
             )
         try:
             from piper import PiperVoice
