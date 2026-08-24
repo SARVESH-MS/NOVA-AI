@@ -60,6 +60,7 @@ class Settings(BaseSettings):
     rag_max_results: int = Field(default=5, ge=1, le=20)
     rag_chunk_size: int = Field(default=800, ge=100, le=4000)
     rag_storage_path: Path = Path("data/rag")
+    agent_tools_enabled: bool = True
 
     @property
     def database_file(self) -> Path:

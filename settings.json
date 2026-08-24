@@ -36,5 +36,6 @@
   "rag_enabled": true,
   "rag_max_results": 5,
   "rag_chunk_size": 800,
-  "rag_storage_path": "data/rag"
+  "rag_storage_path": "data/rag",
+  "agent_tools_enabled": true
 }

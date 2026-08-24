@@ -45,6 +45,9 @@ export async function ragStatus(){const r=await fetch(`${apiUrl}/rag/status`);if
 export async function ragDocuments(){const r=await fetch(`${apiUrl}/rag/documents`);if(!r.ok)throw new Error('Unable to load documents.');return r.json() as Promise<RagDocument[]>;}
 export async function uploadRag(file:File){const body=new FormData();body.append('file',file);const r=await fetch(`${apiUrl}/rag/documents/upload`,{method:'POST',body});if(!r.ok)throw new Error((await r.json()).detail??'Unable to index document.');}
 export async function deleteRag(id:string){const r=await fetch(`${apiUrl}/rag/documents/${id}`,{method:'DELETE'});if(!r.ok)throw new Error('Unable to remove document.');}
+export type AgentTool={name:string;description:string;enabled:boolean;permissions:string[]};
+export async function getTools(){return requestJson<AgentTool[]>('/tools/list',{});}
+export async function executeTool(name:string,parameters:object){return requestJson<{tool_name:string;success:boolean;data:Record<string,unknown>}>(`/tools/execute/${name}`,{parameters});}
 
 async function requestJson<T>(path: string, body: object): Promise<T> {
   const response = await fetch(`${apiUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

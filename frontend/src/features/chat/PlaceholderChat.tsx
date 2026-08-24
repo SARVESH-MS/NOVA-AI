@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { clearMemories, deleteMemory, deleteRag, getMemories, MemoryItem, ragDocuments, ragStatus, RagDocument, sendChatMessage, sendVoiceConversation, setWakeWord, speakText, startVoiceCapture, uploadRag } from "../../lib/api";
+import { AgentTool, clearMemories, deleteMemory, deleteRag, executeTool, getMemories, getTools, MemoryItem, ragDocuments, ragStatus, RagDocument, sendChatMessage, sendVoiceConversation, setWakeWord, speakText, startVoiceCapture, uploadRag } from "../../lib/api";
 
 type Message = { role: "user" | "nova"; content: string };
 
@@ -14,6 +14,7 @@ export function PlaceholderChat() {
   const [memories, setMemories] = useState<MemoryItem[]>([]);
   const [wakeState,setWakeState]=useState('off');
   const [documents,setDocuments]=useState<RagDocument[]>([]);const [ragInfo,setRagInfo]=useState('Knowledge base not checked');
+  const [tools,setTools]=useState<AgentTool[]>([]);const [toolResult,setToolResult]=useState('No tool executed');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,6 +43,8 @@ export function PlaceholderChat() {
   async function toggleWake(){try{const s=await setWakeWord(wakeState==='off');setWakeState(s.state)}catch(e){setError(e instanceof Error?e.message:'Wake word request failed.')}}
   async function loadKnowledge(){try{const [info,docs]=await Promise.all([ragStatus(),ragDocuments()]);setRagInfo(info.enabled?`${info.document_count} indexed documents`:'Knowledge base disabled');setDocuments(docs)}catch(e){setError(e instanceof Error?e.message:'Unable to load knowledge base.')}}
   async function uploadKnowledge(file?:File){if(!file)return;try{await uploadRag(file);await loadKnowledge()}catch(e){setError(e instanceof Error?e.message:'Unable to index document.')}}
+  async function loadTools(){try{setTools(await getTools())}catch(e){setError(e instanceof Error?e.message:'Unable to load tools.')}}
+  async function runTime(){try{const r=await executeTool('time',{});setToolResult(JSON.stringify(r.data))}catch(e){setError(e instanceof Error?e.message:'Tool failed.')}}
 
   async function startVoiceConversation() {
     if (isLoading || voiceState !== "idle") return;
@@ -76,6 +79,7 @@ export function PlaceholderChat() {
       <button className="voice-button" type="button" onClick={()=>void toggleWake()}>{wakeState==='off'?'Enable wake word':wakeState==='activated'?'NOVA activated':'Listening for NOVA…'}</button>
       <section className="memory-panel"><div><strong>Memory</strong><button type="button" onClick={() => void loadMemories()}>View saved memories</button><button type="button" onClick={() => void clearMemories().then(loadMemories)}>Clear all</button></div>{memories.map(memory => <p key={memory.id}>{memory.content} <em>{memory.category}</em> <button type="button" onClick={() => void removeMemory(memory.id)}>Delete</button></p>)}</section>
       <section className="memory-panel"><strong>Knowledge Base</strong><button type="button" onClick={()=>void loadKnowledge()}>Status</button><input type="file" accept=".txt,.md,.pdf" onChange={e=>void uploadKnowledge(e.target.files?.[0])}/><p>{ragInfo}</p>{documents.map(d=><p key={d.id}>{d.filename} <em>{d.chunk_count} chunks</em><button type="button" onClick={()=>void deleteRag(d.id).then(loadKnowledge)}>Delete</button></p>)}</section>
+      <section className="memory-panel"><strong>Agent Tools</strong><button type="button" onClick={()=>void loadTools()}>Show tools</button><button type="button" onClick={()=>void runTime()}>Run time tool</button><p>{toolResult}</p>{tools.map(t=><p key={t.name}>{t.name} <em>{t.enabled?'enabled':'disabled'}</em></p>)}</section>
       <form className="composer" onSubmit={submit}><input value={input} onChange={event => setInput(event.target.value)} maxLength={8000} placeholder="Message NOVA…" aria-label="Chat input" disabled={isLoading} /><button type="submit" disabled={!input.trim() || isLoading}>Send</button></form>
     </section>
   );
