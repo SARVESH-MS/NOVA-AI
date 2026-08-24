@@ -42,5 +42,7 @@
   "conversation_context_enabled": true,
   "max_context_messages": 12,
   "proactive_agent_enabled": false,
-  "max_proactive_suggestions": 3
+  "max_proactive_suggestions": 3,
+  "personalization_enabled": true,
+  "max_user_preferences": 10
 }

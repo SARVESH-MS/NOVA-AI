@@ -62,6 +62,11 @@ export async function getProactiveEvents(){const r=await fetch(`${apiUrl}/proact
 export async function createProactiveEvent(title:string){return requestJson<ProactiveEvent>('/proactive/events',{title,description:'',trigger_type:'scheduled_reminder',trigger_time:new Date().toISOString()});}
 export async function completeProactiveEvent(id:string){return requestJson<ProactiveEvent>(`/proactive/events/${id}/complete`,{});}
 export async function deleteProactiveEvent(id:string){const r=await fetch(`${apiUrl}/proactive/events/${id}`,{method:'DELETE'});if(!r.ok)throw new Error('Unable to delete reminder.');}
+export type Preference={id:string;category:string;key:string;value:string;enabled:boolean;source:string};
+export async function getPreferences(){const r=await fetch(`${apiUrl}/preferences`);if(!r.ok)throw new Error('Unable to load preferences.');return r.json() as Promise<Preference[]>;}
+export async function createPreference(key:string,value:string){return requestJson<Preference>('/preferences',{category:'response_style',key,value,enabled:true});}
+export async function updatePreference(id:string,body:Partial<Pick<Preference,'key'|'value'|'enabled'>>){const r=await fetch(`${apiUrl}/preferences/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('Unable to update preference.');return r.json() as Promise<Preference>;}
+export async function deletePreference(id:string){const r=await fetch(`${apiUrl}/preferences/${id}`,{method:'DELETE'});if(!r.ok)throw new Error('Unable to delete preference.');}
 
 async function requestJson<T>(path: string, body: object): Promise<T> {
   const response = await fetch(`${apiUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
