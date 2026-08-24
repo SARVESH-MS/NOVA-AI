@@ -33,6 +33,7 @@ Electron + React UI → FastAPI backend → AI engine / automation / SQLite
 - Phase 10 local agent tools: permissioned calculator, time, memory, and knowledge tools without command execution.
 - Phase 11 local task planning: SQLite tasks, priorities, completion tracking, and deterministic planning suggestions.
 - Phase 12 local conversation context: bounded SQLite conversation-session retrieval for multi-turn prompts.
+- Phase 13 local proactive assistant: user-created SQLite reminders, deterministic local checks, and bounded suggestion-only prompt context.
 
 ## Pending features
 

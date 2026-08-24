@@ -64,6 +64,8 @@ class Settings(BaseSettings):
     task_planner_enabled: bool = True
     conversation_context_enabled: bool = True
     max_context_messages: int = Field(default=12,ge=1,le=50)
+    proactive_agent_enabled: bool = False
+    max_proactive_suggestions: int = Field(default=3, ge=1, le=10)
 
     @property
     def database_file(self) -> Path:

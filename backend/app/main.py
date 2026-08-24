@@ -52,6 +52,8 @@ from ai_engine.task_planner import TaskPlannerService,TaskStorage
 from app.api.routes.task_planner import router as task_planner_router
 from ai_engine.conversation_context import ContextManager,ContextRetriever,ContextStore
 from app.api.routes.conversation_context import router as context_router
+from ai_engine.proactive_agent import ProactiveRules, ProactiveScheduler, ProactiveService, ProactiveStore
+from app.api.routes.proactive_agent import router as proactive_router
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -85,6 +87,11 @@ async def lifespan(application: FastAPI):
     application.state.tool_service=tool_service;application.state.agent_tools_enabled=settings.agent_tools_enabled
     application.state.task_planner=TaskPlannerService(TaskStorage(database),settings.task_planner_enabled)
     context_store=ContextStore(database);application.state.context_manager=ContextManager(context_store,ContextRetriever(context_store,settings.max_context_messages),settings.conversation_context_enabled)
+    proactive_service = ProactiveService(ProactiveStore(database), ProactiveRules(application.state.task_planner, application.state.context_manager), settings.proactive_agent_enabled, settings.max_proactive_suggestions)
+    application.state.proactive_service = proactive_service
+    application.state.proactive_scheduler = ProactiveScheduler(proactive_service)
+    if proactive_service.enabled:
+        application.state.proactive_scheduler.start()
     application.state.chat_orchestrator = ChatOrchestrator(
         conversations=conversation_service,
         prompt_builder=PromptBuilder(
@@ -92,7 +99,7 @@ async def lifespan(application: FastAPI):
         ),
         memory_retriever=MemoryRetriever(memory_service.store, max_items=5), memory_service=memory_service,
         semantic_retriever=application.state.semantic_memory_retriever, semantic_service=semantic_service,
-        rag_service=rag_service, tool_service=tool_service,context_manager=application.state.context_manager,
+        rag_service=rag_service, tool_service=tool_service,context_manager=application.state.context_manager, proactive_service=proactive_service,
         ollama=OllamaClient(
             settings.ollama_base_url, settings.ollama_model,
             settings.ollama_timeout_seconds, settings.ollama_context_tokens,
@@ -121,6 +128,7 @@ async def lifespan(application: FastAPI):
     yield
     application.state.voice_service.shutdown()
     application.state.wake_word_service.stop()
+    application.state.proactive_scheduler.stop()
     logger.info("%s backend stopped", settings.app_name)
 
 
@@ -129,7 +137,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=False,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Content-Type"],
 )
 app.include_router(health_router, prefix="/api/v1")
@@ -144,6 +152,7 @@ app.include_router(rag_router, prefix="/api/v1")
 app.include_router(agent_tools_router, prefix="/api/v1")
 app.include_router(task_planner_router, prefix="/api/v1")
 app.include_router(context_router, prefix="/api/v1")
+app.include_router(proactive_router, prefix="/api/v1")
 
 
 @app.exception_handler(Exception)

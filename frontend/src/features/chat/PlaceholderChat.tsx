@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { AgentTool, clearConversations, clearMemories, completeTask, createConversation, createTask, deleteMemory, deleteRag, deleteTask, executeTool, getMemories, getTasks, getTools, MemoryItem, planTasks, ragDocuments, ragStatus, RagDocument, sendChatMessage, sendVoiceConversation, setWakeWord, speakText, startVoiceCapture, Task, uploadRag } from "../../lib/api";
+import { AgentTool, clearConversations, clearMemories, completeProactiveEvent, completeTask, createConversation, createProactiveEvent, createTask, deleteMemory, deleteProactiveEvent, deleteRag, deleteTask, executeTool, getMemories, getProactiveEvents, getTasks, getTools, MemoryItem, planTasks, proactiveStatus, ProactiveEvent, ragDocuments, ragStatus, RagDocument, sendChatMessage, sendVoiceConversation, setWakeWord, speakText, startVoiceCapture, Task, uploadRag } from "../../lib/api";
 
 type Message = { role: "user" | "nova"; content: string };
 
@@ -17,6 +17,7 @@ export function PlaceholderChat() {
   const [tools,setTools]=useState<AgentTool[]>([]);const [toolResult,setToolResult]=useState('No tool executed');
   const [tasks,setTasks]=useState<Task[]>([]);const [taskTitle,setTaskTitle]=useState('');const [taskPlan,setTaskPlan]=useState('');
   const [contextStatus,setContextStatus]=useState('No active context');
+  const [proactiveEvents,setProactiveEvents]=useState<ProactiveEvent[]>([]);const [proactiveTitle,setProactiveTitle]=useState('');const [proactiveInfo,setProactiveInfo]=useState('Proactive assistant not checked');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,6 +52,8 @@ export function PlaceholderChat() {
   async function addTask(){if(!taskTitle.trim())return;await createTask(taskTitle);setTaskTitle('');await loadTasks()}
   async function makePlan(){if(!taskTitle.trim())return;const r=await planTasks(taskTitle);setTaskPlan(r.plan.map(x=>`${x.order}. ${x.title}`).join(' → '))}
   async function newContext(){const r=await createConversation('NOVA conversation');setConversationId(r.id);setContextStatus(`Active: ${r.id.slice(0,8)}`)}
+  async function loadProactive(){try{const [status,events]=await Promise.all([proactiveStatus(),getProactiveEvents()]);setProactiveInfo(status.enabled?(status.scheduler_running?'Enabled — local scheduler active':'Enabled'):'Disabled — configure locally to enable');setProactiveEvents(events)}catch(e){setError(e instanceof Error?e.message:'Unable to load reminders.')}}
+  async function addProactive(){if(!proactiveTitle.trim())return;try{await createProactiveEvent(proactiveTitle);setProactiveTitle('');await loadProactive()}catch(e){setError(e instanceof Error?e.message:'Unable to create reminder.')}}
 
   async function startVoiceConversation() {
     if (isLoading || voiceState !== "idle") return;
@@ -88,6 +91,7 @@ export function PlaceholderChat() {
       <section className="memory-panel"><strong>Agent Tools</strong><button type="button" onClick={()=>void loadTools()}>Show tools</button><button type="button" onClick={()=>void runTime()}>Run time tool</button><p>{toolResult}</p>{tools.map(t=><p key={t.name}>{t.name} <em>{t.enabled?'enabled':'disabled'}</em></p>)}</section>
       <section className="memory-panel"><strong>Task Planner</strong><button type="button" onClick={()=>void loadTasks()}>View tasks</button><input value={taskTitle} onChange={e=>setTaskTitle(e.target.value)} placeholder="New task or goal"/><button type="button" onClick={()=>void addTask()}>Create</button><button type="button" onClick={()=>void makePlan()}>Generate plan</button><p>{taskPlan}</p>{tasks.map(t=><p key={t.id}>{t.title} <em>{t.priority} / {t.status}</em><button type="button" onClick={()=>void completeTask(t.id).then(loadTasks)}>Complete</button><button type="button" onClick={()=>void deleteTask(t.id).then(loadTasks)}>Delete</button></p>)}</section>
       <section className="memory-panel"><strong>Conversation Context</strong><button type="button" onClick={()=>void newContext()}>New conversation</button><button type="button" onClick={()=>void clearConversations().then(()=>setContextStatus('All conversations cleared'))}>Clear conversations</button><p>{contextStatus}</p></section>
+      <section className="memory-panel"><strong>Proactive Assistant</strong><button type="button" onClick={()=>void loadProactive()}>Status & reminders</button><input value={proactiveTitle} onChange={e=>setProactiveTitle(e.target.value)} placeholder="Create local reminder"/><button type="button" onClick={()=>void addProactive()}>Create reminder</button><p>{proactiveInfo}</p>{proactiveEvents.map(event=><p key={event.id}>{event.title} <em>{event.trigger_type} / {event.status}</em>{event.status!=='completed'&&<button type="button" onClick={()=>void completeProactiveEvent(event.id).then(loadProactive)}>Complete</button>}<button type="button" onClick={()=>void deleteProactiveEvent(event.id).then(loadProactive)}>Delete</button></p>)}</section>
       <form className="composer" onSubmit={submit}><input value={input} onChange={event => setInput(event.target.value)} maxLength={8000} placeholder="Message NOVA…" aria-label="Chat input" disabled={isLoading} /><button type="submit" disabled={!input.trim() || isLoading}>Send</button></form>
     </section>
   );

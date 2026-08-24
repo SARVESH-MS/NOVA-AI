@@ -56,6 +56,12 @@ export async function deleteTask(id:string){const r=await fetch(`${apiUrl}/tasks
 export async function planTasks(goal:string){return requestJson<{plan:{order:number;title:string;priority:string}[]}>('/tasks/plan',{goal});}
 export async function createConversation(title:string){return requestJson<{id:string}>('/conversations',{title});}
 export async function clearConversations(){const r=await fetch(`${apiUrl}/conversations`,{method:'DELETE'});if(!r.ok)throw new Error('Unable to clear conversations.');}
+export type ProactiveEvent={id:string;title:string;description:string;trigger_type:string;trigger_time:string|null;status:string};
+export async function proactiveStatus(){const r=await fetch(`${apiUrl}/proactive/events/status`);if(!r.ok)throw new Error('Unable to load proactive status.');return r.json() as Promise<{enabled:boolean;scheduler_running:boolean;suggestions:string[]}>;}
+export async function getProactiveEvents(){const r=await fetch(`${apiUrl}/proactive/events`);if(!r.ok)throw new Error('Unable to load reminders.');return r.json() as Promise<ProactiveEvent[]>;}
+export async function createProactiveEvent(title:string){return requestJson<ProactiveEvent>('/proactive/events',{title,description:'',trigger_type:'scheduled_reminder',trigger_time:new Date().toISOString()});}
+export async function completeProactiveEvent(id:string){return requestJson<ProactiveEvent>(`/proactive/events/${id}/complete`,{});}
+export async function deleteProactiveEvent(id:string){const r=await fetch(`${apiUrl}/proactive/events/${id}`,{method:'DELETE'});if(!r.ok)throw new Error('Unable to delete reminder.');}
 
 async function requestJson<T>(path: string, body: object): Promise<T> {
   const response = await fetch(`${apiUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
